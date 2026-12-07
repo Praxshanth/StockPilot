@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StockPilot · Agentic Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Sign-in -->
+  <div id="login" class="login" hidden>
+    <aside class="login-hero">
+      <div class="logo light"><span class="logo-mark"></span>StockPilot</div>
+      <div class="hero-copy">
+        <h1>Inventory that runs itself.<br><span>Decisions that stay yours.</span></h1>
+        <p>An AI agent monitors stock, drafts purchase orders, tracks suppliers and directs put-away. Your team reviews and approves every step.</p>
+        <ul class="hero-points">
+          <li><span data-icon="sparkles"></span>AI replenishment with explained quantities</li>
+          <li><span data-icon="truck"></span>Supplier tracking with automatic delay alerts</li>
+          <li><span data-icon="scan"></span>Guided receiving and barcode-confirmed storage</li>
+        </ul>
+      </div>
+      <div class="hero-foot">Agentic AI-assisted Inventory Management System · Prototype</div>
+    </aside>
+    <main class="login-main">
+      <form id="login-form" class="login-card">
+        <h2>Sign in</h2>
+        <p class="text-2">Use your work account to continue.</p>
+        <label class="field"><span>Username</span><input name="username" autocomplete="username" required></label>
+        <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+        <p id="login-error" class="form-error" hidden></p>
+        <button class="btn primary block lg" type="submit">Sign in</button>
+        <div class="divider"><span>or try a demo account</span></div>
+        <div class="demo-grid">
+          <button type="button" class="demo-btn" data-demo="manager"><b>Store Manager</b><small>Maya Patel · approves orders</small></button>
+          <button type="button" class="demo-btn" data-demo="staff"><b>Warehouse Staff</b><small>Sam Okafor · receives &amp; stores</small></button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- App shell -->
+  <div id="shell" class="shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="logo"><span class="logo-mark"></span>StockPilot</div>
+      <nav id="nav"></nav>
+      <div class="side-ai" id="side-ai"></div>
+      <div class="side-user">
+        <div class="avatar" id="avatar"></div>
+        <div class="side-user-meta"><b id="who-name"></b><small id="who-role"></small></div>
+        <button class="icon-btn" id="logout" title="Sign out" aria-label="Sign out"><span data-icon="logout"></span></button>
+      </div>
+    </aside>
+    <div class="main-col">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu" aria-label="Menu"><span data-icon="menu"></span></button>
+        <div class="crumbs" id="crumbs"></div>
+        <div class="topbar-right">
+          <span class="today" id="today"></span>
+        </div>
+      </header>
+      <main id="view" class="content"></main>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="tooltip" class="chart-tip" hidden></div>
+  <div id="modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="modal-title"></h3>
+      <p id="modal-body" class="text-2"></p>
+      <div class="modal-actions">
+        <button class="btn" id="modal-cancel">Cancel</button>
+        <button class="btn primary" id="modal-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "agentic-inventory-system",
+  "version": "1.0.0",
+  "description": "Agentic AI-assisted Inventory Management System (prototype)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node app/server.js",
+    "reset": "node app/server.js --reset-only",
+    "test": "node scripts/smoke-test.js",
+    "report": "node scripts/build-report.js",
+    "slides": "python scripts/build-presentation.py",
+    "word": "python scripts/build-word.py"
+  }
+}

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_StockPilot" targetNamespace="http://stockpilot.example/bpmn" exporter="StockPilot build-bpmn.js" exporterVersion="1.0">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="P_Store" name="Retail Store — Replenish-to-Store (StockPilot)" processRef="Process_Store" />
+    <bpmn:participant id="P_Supplier" name="Supplier" processRef="Process_Supplier" />
+    <bpmn:messageFlow id="MF1" name="Purchase order email" sourceRef="T_Email" targetRef="S_Ship" />
+    <bpmn:messageFlow id="MF2" name="Supplier message" sourceRef="S_Msg" targetRef="T_Interpret" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Store" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_AI" name="AI Agent"><bpmn:flowNodeRef>Start</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Monitor</bpmn:flowNodeRef><bpmn:flowNodeRef>G_Need</bpmn:flowNodeRef><bpmn:flowNodeRef>End_None</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Cart</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Email</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Interpret</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Claim</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Storage</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="Lane_Manager" name="Store Manager"><bpmn:flowNodeRef>T_Review</bpmn:flowNodeRef><bpmn:flowNodeRef>G_Approve</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Reject</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Inventory System (in-house)"><bpmn:flowNodeRef>T_CreatePO</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Validate</bpmn:flowNodeRef><bpmn:flowNodeRef>G_Delivered</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Update</bpmn:flowNodeRef><bpmn:flowNodeRef>End_Done</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="Lane_Warehouse" name="Warehouse Staff"><bpmn:flowNodeRef>T_Receive</bpmn:flowNodeRef><bpmn:flowNodeRef>T_Scan</bpmn:flowNodeRef></bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start" name="Hourly check or low-stock sale"><bpmn:outgoing>F1</bpmn:outgoing><bpmn:timerEventDefinition id="Timer_1" /></bpmn:startEvent>
+    <bpmn:serviceTask id="T_Monitor" name="Monitor stock and demand"><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Need" name="Replenishment needed?"><bpmn:incoming>F2</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing><bpmn:outgoing>F4</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_None" name="No action"><bpmn:incoming>F3</bpmn:incoming></bpmn:endEvent>
+    <bpmn:serviceTask id="T_Cart" name="Generate replenishment cart (quantities + reasons)"><bpmn:incoming>F4</bpmn:incoming><bpmn:outgoing>F5</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:userTask id="T_Review" name="Review and modify cart"><bpmn:incoming>F5</bpmn:incoming><bpmn:incoming>F7</bpmn:incoming><bpmn:outgoing>F6</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="G_Approve" name="Approve?"><bpmn:incoming>F6</bpmn:incoming><bpmn:outgoing>F7</bpmn:outgoing><bpmn:outgoing>F8</bpmn:outgoing><bpmn:outgoing>F9</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Reject" name="Rejected"><bpmn:incoming>F8</bpmn:incoming></bpmn:endEvent>
+    <bpmn:serviceTask id="T_CreatePO" name="Create one PO per supplier"><bpmn:incoming>F9</bpmn:incoming><bpmn:outgoing>F10</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:sendTask id="T_Email" name="Write and send PO email"><bpmn:incoming>F10</bpmn:incoming></bpmn:sendTask>
+    <bpmn:receiveTask id="T_Interpret" name="Interpret supplier message"><bpmn:outgoing>F11</bpmn:outgoing></bpmn:receiveTask>
+    <bpmn:serviceTask id="T_Validate" name="Validate and update status, ETA, delay flag"><bpmn:incoming>F11</bpmn:incoming><bpmn:incoming>F13</bpmn:incoming><bpmn:outgoing>F12</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G_Delivered" name="Delivered?"><bpmn:incoming>F12</bpmn:incoming><bpmn:outgoing>F13</bpmn:outgoing><bpmn:outgoing>F14</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Receive" name="Receive items: count and check condition"><bpmn:incoming>F14</bpmn:incoming><bpmn:outgoing>F15</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="T_Claim" name="Check discrepancies and draft supplier claim"><bpmn:incoming>F15</bpmn:incoming><bpmn:outgoing>F16</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="T_Storage" name="Recommend storage location"><bpmn:incoming>F16</bpmn:incoming><bpmn:outgoing>F17</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:userTask id="T_Scan" name="Scan barcode and confirm storage"><bpmn:incoming>F17</bpmn:incoming><bpmn:outgoing>F18</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="T_Update" name="Update inventory and dashboard"><bpmn:incoming>F18</bpmn:incoming><bpmn:outgoing>F19</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="End_Done" name="Goods stored"><bpmn:incoming>F19</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" name="" sourceRef="Start" targetRef="T_Monitor" />
+    <bpmn:sequenceFlow id="F2" name="" sourceRef="T_Monitor" targetRef="G_Need" />
+    <bpmn:sequenceFlow id="F3" name="No" sourceRef="G_Need" targetRef="End_None" />
+    <bpmn:sequenceFlow id="F4" name="Yes" sourceRef="G_Need" targetRef="T_Cart" />
+    <bpmn:sequenceFlow id="F5" name="" sourceRef="T_Cart" targetRef="T_Review" />
+    <bpmn:sequenceFlow id="F6" name="" sourceRef="T_Review" targetRef="G_Approve" />
+    <bpmn:sequenceFlow id="F7" name="No, modify" sourceRef="G_Approve" targetRef="T_Review" />
+    <bpmn:sequenceFlow id="F8" name="Reject" sourceRef="G_Approve" targetRef="End_Reject" />
+    <bpmn:sequenceFlow id="F9" name="Approve" sourceRef="G_Approve" targetRef="T_CreatePO" />
+    <bpmn:sequenceFlow id="F10" name="" sourceRef="T_CreatePO" targetRef="T_Email" />
+    <bpmn:sequenceFlow id="F11" name="" sourceRef="T_Interpret" targetRef="T_Validate" />
+    <bpmn:sequenceFlow id="F12" name="" sourceRef="T_Validate" targetRef="G_Delivered" />
+    <bpmn:sequenceFlow id="F13" name="No, await next message" sourceRef="G_Delivered" targetRef="T_Validate" />
+    <bpmn:sequenceFlow id="F14" name="Yes" sourceRef="G_Delivered" targetRef="T_Receive" />
+    <bpmn:sequenceFlow id="F15" name="" sourceRef="T_Receive" targetRef="T_Claim" />
+    <bpmn:sequenceFlow id="F16" name="" sourceRef="T_Claim" targetRef="T_Storage" />
+    <bpmn:sequenceFlow id="F17" name="" sourceRef="T_Storage" targetRef="T_Scan" />
+    <bpmn:sequenceFlow id="F18" name="" sourceRef="T_Scan" targetRef="T_Update" />
+    <bpmn:sequenceFlow id="F19" name="" sourceRef="T_Update" targetRef="End_Done" />
+  </bpmn:process>
+  <bpmn:process id="Process_Supplier" isExecutable="false">
+    <bpmn:task id="S_Ship" name="Process order and ship"><bpmn:outgoing>SF1</bpmn:outgoing></bpmn:task>
+    <bpmn:sendTask id="S_Msg" name="Send confirmation / shipping / delay message"><bpmn:incoming>SF1</bpmn:incoming></bpmn:sendTask>
+    <bpmn:sequenceFlow id="SF1" name="" sourceRef="S_Ship" targetRef="S_Msg" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape id="P_Store_di" bpmnElement="P_Store" isHorizontal="true"><dc:Bounds x="0" y="0" width="2420" height="720" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_AI_di" bpmnElement="Lane_AI" isHorizontal="true"><dc:Bounds x="30" y="0" width="2390" height="180" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true"><dc:Bounds x="30" y="180" width="2390" height="180" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="30" y="360" width="2390" height="180" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Warehouse_di" bpmnElement="Lane_Warehouse" isHorizontal="true"><dc:Bounds x="30" y="540" width="2390" height="180" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Supplier_di" bpmnElement="P_Supplier" isHorizontal="true"><dc:Bounds x="940" y="780" width="460" height="150" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start"><dc:Bounds x="62" y="72" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="52" y="112" width="60" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Monitor_di" bpmnElement="T_Monitor"><dc:Bounds x="140" y="50" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Need_di" bpmnElement="G_Need" isMarkerVisible="true"><dc:Bounds x="315" y="65" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="300" y="30" width="80" height="28" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_None_di" bpmnElement="End_None"><dc:Bounds x="322" y="137" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="364" y="148" width="50" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Cart_di" bpmnElement="T_Cart"><dc:Bounds x="410" y="50" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Review_di" bpmnElement="T_Review"><dc:Bounds x="540" y="240" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Approve_di" bpmnElement="G_Approve" isMarkerVisible="true"><dc:Bounds x="715" y="255" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="770" y="236" width="50" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Reject_di" bpmnElement="End_Reject"><dc:Bounds x="722" y="317" width="36" height="36" /><bpmndi:BPMNLabel><dc:Bounds x="764" y="328" width="50" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_CreatePO_di" bpmnElement="T_CreatePO"><dc:Bounds x="800" y="410" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Email_di" bpmnElement="T_Email"><dc:Bounds x="940" y="50" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Ship_di" bpmnElement="S_Ship"><dc:Bounds x="1000" y="815" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Msg_di" bpmnElement="S_Msg"><dc:Bounds x="1200" y="815" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Interpret_di" bpmnElement="T_Interpret"><dc:Bounds x="1200" y="50" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Validate_di" bpmnElement="T_Validate"><dc:Bounds x="1340" y="410" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G_Delivered_di" bpmnElement="G_Delivered" isMarkerVisible="true"><dc:Bounds x="1515" y="425" width="50" height="50" /><bpmndi:BPMNLabel><dc:Bounds x="1510" y="404" width="60" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Receive_di" bpmnElement="T_Receive"><dc:Bounds x="1600" y="590" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Claim_di" bpmnElement="T_Claim"><dc:Bounds x="1740" y="50" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Storage_di" bpmnElement="T_Storage"><dc:Bounds x="1890" y="50" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Scan_di" bpmnElement="T_Scan"><dc:Bounds x="2020" y="590" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Update_di" bpmnElement="T_Update"><dc:Bounds x="2160" y="410" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Done_di" bpmnElement="End_Done"><dc:Bounds x="2342" y="432" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1"><di:waypoint x="98" y="90" /><di:waypoint x="140" y="90" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2"><di:waypoint x="260" y="90" /><di:waypoint x="315" y="90" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3"><di:waypoint x="340" y="115" /><di:waypoint x="340" y="137" /><bpmndi:BPMNLabel><dc:Bounds x="346" y="116" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4"><di:waypoint x="365" y="90" /><di:waypoint x="410" y="90" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5"><di:waypoint x="470" y="130" /><di:waypoint x="470" y="280" /><di:waypoint x="540" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6"><di:waypoint x="660" y="280" /><di:waypoint x="715" y="280" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7"><di:waypoint x="740" y="255" /><di:waypoint x="740" y="215" /><di:waypoint x="600" y="215" /><di:waypoint x="600" y="240" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8"><di:waypoint x="740" y="305" /><di:waypoint x="740" y="317" /><bpmndi:BPMNLabel><dc:Bounds x="748" y="300" width="40" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9"><di:waypoint x="765" y="280" /><di:waypoint x="860" y="280" /><di:waypoint x="860" y="410" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10"><di:waypoint x="920" y="450" /><di:waypoint x="1000" y="450" /><di:waypoint x="1000" y="130" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11"><di:waypoint x="1320" y="90" /><di:waypoint x="1400" y="90" /><di:waypoint x="1400" y="410" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12"><di:waypoint x="1460" y="450" /><di:waypoint x="1515" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13"><di:waypoint x="1540" y="475" /><di:waypoint x="1540" y="515" /><di:waypoint x="1400" y="515" /><di:waypoint x="1400" y="490" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14"><di:waypoint x="1565" y="450" /><di:waypoint x="1660" y="450" /><di:waypoint x="1660" y="590" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15"><di:waypoint x="1720" y="630" /><di:waypoint x="1800" y="630" /><di:waypoint x="1800" y="130" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16"><di:waypoint x="1860" y="90" /><di:waypoint x="1890" y="90" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17"><di:waypoint x="2010" y="90" /><di:waypoint x="2080" y="90" /><di:waypoint x="2080" y="590" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18"><di:waypoint x="2140" y="630" /><di:waypoint x="2220" y="630" /><di:waypoint x="2220" y="490" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19"><di:waypoint x="2280" y="450" /><di:waypoint x="2342" y="450" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SF1_di" bpmnElement="SF1"><di:waypoint x="1120" y="855" /><di:waypoint x="1200" y="855" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF1_di" bpmnElement="MF1"><di:waypoint x="1060" y="90" /><di:waypoint x="1060" y="815" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF2_di" bpmnElement="MF2"><di:waypoint x="1260" y="815" /><di:waypoint x="1260" y="130" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

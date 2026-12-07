@@ -1,0 +1,2493 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Agentic AI-assisted Inventory Management System — Final Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm; }
+  body { font: 10.5pt/1.5 "Inter", "Segoe UI", Arial, sans-serif; color: #0f172a; max-width: 1000px; margin: 0 auto; padding: 24px; }
+  h1, h2, h3, h4 { line-height: 1.25; color: #0c1629; }
+  h1 { font-size: 20pt; } h2 { font-size: 15pt; margin-top: 1.4em; } h3 { font-size: 12pt; margin-top: 1.2em; }
+  .deliverable > h1:first-child { border-bottom: 3px solid #2563eb; padding-bottom: 6px; }
+  .deliverable { break-before: page; }
+  h1.phase { break-before: page; font-size: 28pt; color: #2563eb; margin-top: 35vh; text-align: center; border: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 9pt; break-inside: auto; }
+  th, td { border: 1px solid #cfd6e2; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #eef4ff; }
+  tr { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f4f9; padding: 1px 4px; border-radius: 3px; }
+  pre { background: #f6f8fb; border: 1px solid #e4e8ef; border-radius: 6px; padding: 10px 12px; overflow-x: auto; white-space: pre-wrap; font-size: 8.5pt; break-inside: avoid; }
+  pre code { background: none; padding: 0; }
+  pre.mermaid { background: #fff; border: 0; text-align: center; white-space: pre; }
+  pre.mermaid svg { max-width: 100% !important; height: auto; }
+  img { max-width: 100%; border: 1px solid #e4e8ef; border-radius: 6px; margin: 6px 0; break-inside: avoid; }
+  blockquote { border-left: 4px solid #2563eb; margin: 10px 0; padding: 4px 14px; background: #f5f8ff; color: #334155; }
+  .cover { height: 92vh; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover h1 { font-size: 30pt; margin: 0 0 10px; }
+  .cover .sub { font-size: 14pt; color: #475569; }
+  .toc { break-before: page; } .toc li { margin: 3px 0; }
+  a { color: #1d4ed8; text-decoration: none; }
+</style></head>
+<body>
+<div class="cover">
+  <div style="font-weight:700;color:#2563eb;letter-spacing:.1em">PROJECT REPORT · SUMMER 2026</div>
+  <h1>Agentic AI-assisted Inventory Management System</h1>
+  <div class="sub">StockPilot — automating store inventory management from purchase request to put-away</div>
+  <p style="margin-top:40px">Team: Aryan Prasad Hegde · Prashanth Gopinath · Dinah Talatu Matankari · Smitha Rajappa</p>
+  <p class="sub" style="font-size:11pt">December 6, 2026</p>
+</div>
+<div class="toc"><h1>Contents</h1><ol><li><a href="#d0">Deliverable 1 — Description of the Context</a></li><li><a href="#d1">Deliverable 2 — Problem Statement (Systems Proposal)</a></li><li><a href="#d2">Deliverable 3 — Business Process Model (BPMN)</a></li><li><a href="#d3">Deliverable 4 — Context Diagram</a></li><li><a href="#d4">Deliverable 5 — Process Model: Use-Case Diagram and Use-Case Descriptions</a></li><li><a href="#d5">Deliverable 6 — Data Documentation (Data Structure Notation)</a></li><li><a href="#d6">Deliverable 7 — Data Model: Class Diagram (without methods)</a></li><li><a href="#d7">Deliverable 9 — Functional Specification Document (User Stories)</a></li><li><a href="#d8">Deliverable 10 (Phase I) — Processes that can be relegated to an Agentic AI System</a></li><li><a href="#d9">Deliverable 10 (Phase II) — Detailed Commands / Prompts for the Agentic AI System</a></li><li><a href="#d10">Deliverable 11 — Design of the In-House System (processes not handled by the LLM)</a></li><li><a href="#d11">Deliverable 12 — Object Behavior Model: Sequence Diagrams</a></li><li><a href="#d12">Deliverable 13 — Interface Design</a></li><li><a href="#d13">Deliverable 14 — Database Design</a></li><li><a href="#d14">Deliverable 15 — Complete Class Diagram (attributes and methods)</a></li><li><a href="#d15">Deliverable 16 — Software Design: Method Contracts and Algorithms (Structured English)</a></li><li><a href="#d16">Deliverable 17 — Implementation (Vibe Coding)</a></li><li><a href="#d17">Deliverable 18 — Executive Summary</a></li><li><a href="#d18">Deliverable 19 — Presentation (10-minute voice-over PPT)</a></li><li><a href="#d19">Deliverable 20 — Project Management</a></li></ol></div>
+<h1 class="phase">Phase I — Analysis</h1><section class="deliverable" id="d0" data-file="01-context.md"><script type="text/markdown"># Deliverable 1 — Description of the Context
+
+## 1.1 The organization and the role studied
+We study the **inventory management function of a single store of a large retail chain** (grocery / general merchandise format). The **store manager** is accountable for keeping every item available on the shelf without holding excessive stock. The store carries thousands of SKUs; our prototype models a representative slice of **17 SKUs in 5 categories** (Dairy, Grains, Pantry, Frozen, Household), supplied by **5 suppliers** with lead times of 2–6 days, and stored in **7 storage locations** across four temperature zones (Chilled, Frozen, Dry, Ambient).
+
+| Stakeholder | Interest in inventory management |
+|---|---|
+| **Store Manager** | Owns stock availability and inventory cost; raises purchase requests; approves orders; follows up suppliers |
+| **Warehouse / Receiving Staff** | Receive deliveries, check quantity and condition, store goods in the correct location, keep records accurate |
+| **Suppliers** | Receive purchase orders; confirm, ship and deliver; resolve shortages and damage claims |
+| **Customers** (indirect) | Expect items to be on the shelf |
+| **Head office / Finance** (indirect) | Working capital tied up in stock; supplier payments and credit notes |
+
+## 1.2 The inventory management function — key processes
+Following the project brief ("from raising purchase request to physically storing the received items"), the function consists of nine key processes:
+
+| # | Process | Description | Trigger |
+|---|---|---|---|
+| P1 | **Monitor stock** | Track on-hand quantity, sales (demand), stock already on order, and supplier lead time for every item | Continuous: each sale, and periodically |
+| P2 | **Determine replenishment needs** | Decide *which* items to reorder and *how many*, balancing stock-out risk against excess inventory | Item at/below reorder point, or periodic review |
+| P3 | **Raise & approve purchase request** | Prepare a purchase request (replenishment cart); the store manager reviews, modifies and approves it | Output of P2 |
+| P4 | **Place purchase order** | Split the approved request into one purchase order per supplier and send it | Approval |
+| P5 | **Track order** | Follow supplier confirmations, shipping updates and delays; act on delays | Supplier messages; due dates |
+| P6 | **Receive items** | Count delivered goods, compare against the PO, record shortages/damage, claim from supplier | Delivery arrives |
+| P7 | **Assign storage** | Decide where each received item should be stored (temperature zone, capacity, consolidation) | Goods received |
+| P8 | **Confirm storage** | Physically put away the goods and confirm (barcode scan) | Storage assignment |
+| P9 | **Update inventory** | Post the received quantities to the stock records and dashboard | Storage confirmed |
+
+## 1.3 Data needed by these processes
+| Data | Used by |
+|---|---|
+| Product master (SKU, name, category, unit, price, reorder threshold, storage type, preferred supplier) | P1–P9 |
+| Supplier master (contact, lead time, rating) | P2, P4, P5 |
+| Inventory by location (quantity on hand per product per location) | P1, P2, P7, P9 |
+| Sales history (daily units sold per product) | P1, P2 |
+| Storage locations (name, zone/type, capacity) | P7, P8 |
+| Purchase requests (replenishment cart lines, quantities, reasons) | P3, P4 |
+| Purchase orders & lines (ordered, received, damaged quantities; status; ETA) | P4–P9 |
+| Supplier messages / order events | P5 |
+| Inventory transactions (sales, receipts) | P1, P9 |
+
+## 1.4 Current situation (as-is)
+Inventory is managed manually with spreadsheets, email and paper delivery notes. The store manager checks stock by walking the aisles or reading a stock report, estimates order quantities from experience, emails suppliers, and tracks replies in the inbox. Receiving staff tick off a paper delivery note, store goods where space is available, and the stock spreadsheet is updated at the end of the day. Detailed problems are stated in Deliverable 2.
+
+## 1.5 Why Agentic AI
+Generative AI *produces content on request*; **Agentic AI pursues a goal autonomously**: it perceives its environment (data), reasons and plans, uses tools, takes actions, and adapts with limited human supervision ([Red Hat, *Agentic AI vs. generative AI*](https://www.redhat.com/en/topics/ai/agentic-ai-vs-generative-ai)). Inventory management is a strong fit because most of the work is **continuous monitoring, numeric judgement, and routine supplier communication** — exactly what an agent with access to the inventory database and email can do — while a few steps (spending approval, physical counting and put-away) must stay with people. The brief asks us to make **maximum use of the LLM** so the manager's workload and the in-house system are minimized; Deliverable 10 shows the resulting split.
+
+## 1.6 Gen AI prompts used to obtain information
+The project brief permits Gen AI tools for any step. Our team used **Claude (Anthropic), through the Claude Code tool**, for research, analysis, design and implementation ("vibe coding"). The prompts below are the ones used to produce this project.
+
+**Prompts used (Claude Code):**
+1. *"[Attached: one-page overview diagram of the end-to-end process, BPMN, system context, architecture, ER diagram, sequence diagram, UI layouts and the 19 deliverables] — I want to build this completely."*
+2. *"Can you run the code?"*
+3. *"It's very basic visually — I need it in a professional way."*
+4. *"Can you explain what it is doing where AI agents play a role?"*
+5. *"[Pasted: Project Report Deliverables and Summer 2026 Project Description] — these are our project requirements, so build according to this."*
+
+**Research prompts for understanding the context** (the kind of prompts used with Gen AI to gather domain knowledge; team members should keep in the final report only the prompts they actually ran, e.g. in Microsoft Copilot, together with a short note of what was learned):
+
+| # | Prompt | Purpose / what we took from it |
+|---|---|---|
+| R1 | "You are a retail operations consultant. List the end-to-end inventory management processes a store manager in a large retail chain is responsible for, from detecting low stock to putting received goods on the shelf. For each process give the trigger, the people involved, and the data used." | Identified processes P1–P9 and their data (§1.2–1.3) |
+| R2 | "Explain reorder point, safety stock, lead time, review period and days of cover with a worked numeric example for a grocery item selling about 9 units per day with a 2-day supplier lead time." | Replenishment formula used by the agent (Deliverable 6, derived data) |
+| R3 | "What are the most common problems in manual store inventory replenishment and goods receiving? Give causes and business impact." | Problem statement (Deliverable 2) |
+| R4 | "Explain the difference between generative AI and agentic AI, with examples from supply chain and inventory management." | §1.5 and the AI/in-house split (Deliverable 10) |
+| R5 | "Which inventory management tasks can an LLM-based agent perform reliably, which need tools or database access, and which must remain with humans or deterministic software? Justify each." | Deliverable 10 |
+| R6 | "What information does a purchase order email to a supplier contain? What should a delivery discrepancy claim contain?" | Prompts for the PO-email and claim agents (Deliverable 10b) |
+| R7 | "How should a warehouse decide where to store received goods? Consider temperature zones, capacity and consolidation." | Storage-assignment rules (Deliverable 10b, 16) |
+</script></section>
+<section class="deliverable" id="d1" data-file="02-problem-statement.md"><script type="text/markdown"># Deliverable 2 — Problem Statement (Systems Proposal)
+
+> Presented in the standard **System Request** format (project sponsor, business need, business requirements, business value, special issues), preceded by a one-paragraph problem statement. If your instructor's in-class template differs, the content maps directly onto its headings.
+
+## 2.1 Problem statement (summary)
+
+| | |
+|---|---|
+| **The problem of** | manual, reactive inventory replenishment, supplier follow-up, receiving and put-away |
+| **affects** | the store manager, warehouse staff, suppliers and, ultimately, customers |
+| **the impact of which is** | stock-outs and lost sales, excess and expiring stock, late discovery of supplier delays, unrecorded short/damaged deliveries, goods stored in the wrong place, and inaccurate stock records |
+| **a successful solution would** | continuously monitor stock, automatically prepare explained purchase requests, communicate with suppliers, flag delays, guide receiving and storage, and keep inventory records current — using an AI agent for as much of the work as possible while the manager keeps approval authority |
+
+## 2.2 System Request
+
+**Project name:** Agentic AI-assisted Inventory Management System ("StockPilot")
+
+**Project sponsor:** Store Manager (accountable for store inventory), with support from Store Operations at head office.
+
+**Business need**
+The store must keep every item available without carrying excessive stock. Today the manager spends hours each week checking stock, calculating order quantities, writing purchase orders and chasing suppliers, and still experiences stock-outs and over-stocks. The organization wants to **automate the inventory management process from raising the purchase request to physically storing received items**, using Agentic AI to minimize both the manager's workload and the amount of custom software that must be built.
+
+**Business problems (as-is)**
+1. **Reactive replenishment** — low stock is noticed late, often only when the shelf is empty.
+2. **Guesswork quantities** — order quantities ignore demand rate, lead time and stock already on order → stock-outs or excess.
+3. **Manual purchase orders** — the manager types order emails supplier by supplier.
+4. **Poor order visibility** — supplier replies sit in an inbox; delays are discovered when goods fail to arrive.
+5. **Error-prone receiving** — shortages and damage are not consistently recorded or claimed from the supplier.
+6. **Ad-hoc put-away** — staff store goods wherever there is space; products are split across locations or stored in the wrong temperature zone.
+7. **Stale records** — the stock spreadsheet is updated in batches; decisions are made on outdated data.
+
+**Business requirements**
+The system must:
+1. Monitor stock levels, sales and open orders for every item **continuously and periodically**, and detect items that need replenishment.
+2. Automatically **prepare a purchase request (replenishment cart)** with recommended quantities and a reason for each line.
+3. Allow the **store manager to review, modify, approve or reject** the request; nothing is ordered without approval.
+4. Create **one purchase order per supplier** and **send it** to the supplier.
+5. **Interpret supplier messages**, update order status and expected delivery, and **flag delays**.
+6. Support **receiving**: record received and damaged quantities per line, identify discrepancies, and **prepare a claim** to the supplier.
+7. **Recommend a storage location** for each received item, respecting temperature zone and capacity.
+8. Let warehouse staff **confirm storage by barcode scan**.
+9. **Update inventory** immediately on confirmation, and show current status on a **dashboard**.
+10. Keep an **audit trail** of every AI decision and every stock movement; restrict functions by role.
+
+**Business value**
+
+| Tangible (estimated) | Intangible |
+|---|---|
+| ~50% fewer stock-out incidents → recovered sales | Higher customer satisfaction and trust |
+| 10–20% lower average inventory (less over-ordering, less spoilage of perishables) | Manager time shifted from clerical work to supplier and staff management |
+| Purchase-request preparation from 30–60 min to a < 5 min review | Consistent, explainable ordering decisions |
+| Supplier credit recovered for 100% of recorded shortages/damage | Better supplier accountability and data for supplier evaluation |
+| Less custom software to build and maintain (LLM handles reasoning and communication) | Scalable to more stores and SKUs |
+
+**Special issues or constraints**
+- **Human control:** spending (approval) and physical facts (counting, put-away) remain with people; AI output must be validated and logged.
+- **LLM availability and cost:** the design assumes unlimited LLM access (per brief) but must still operate if the LLM is unavailable (rules-engine fallback).
+- **Data quality:** reorder thresholds, lead times and storage zones must be correct for good recommendations.
+- **Integration:** real supplier email/EDI and barcode hardware are simulated in the prototype.
+- **Privacy/security:** only inventory data is sent to the LLM — no personal or payment data.
+- **Timeline:** delivered within the Summer 2026 semester in three phases (Analysis → Design → Build).
+</script></section>
+<section class="deliverable" id="d2" data-file="03-bpmn.md"><script type="text/markdown"># Deliverable 3 — Business Process Model (BPMN)
+
+The to-be **Replenish-to-Store** process is modelled in **BPMN 2.0**. There is one pool for the store, with four lanes: **AI Agent, Store Manager, Inventory System (in-house), Warehouse Staff**. The **Supplier** has its own pool and is reached by message flows (dashed). The model file [bpmn/replenish-to-store.bpmn](bpmn/replenish-to-store.bpmn) opens and can be edited in any BPMN tool, such as [bpmn.io](https://demo.bpmn.io) or Camunda Modeler.
+
+![BPMN model: Replenish-to-Store](images/diagrams/bpmn-replenish-to-store.png)
+
+**Notation used:**
+- ⏱ Timer start event: hourly check, or a sale that drops stock low.
+- ▭ Tasks: service tasks for the agent and system, user tasks for people, send/receive tasks for supplier communication.
+- ◇ Exclusive gateways: *Replenishment needed?*, *Approve?*, *Delivered?*
+- ○ End events.
+- ⇢ Message flows: the purchase order email to the supplier, and the supplier's messages back.
+
+## Process narrative
+
+| # | Activity | Lane | BPMN type | Input → Output | Business rule |
+|---|---|---|---|---|---|
+| 0 | Timer / low-stock event | AI Agent | Start event (timer, conditional) | Schedule (e.g. hourly) or a sale that drops an item below its reorder point | Both triggers required by the brief |
+| 1 | Monitor stock and demand | AI Agent | Service task | Inventory, 30-day sales, open POs, lead times → stock metrics | Days of cover = on hand ÷ avg daily demand |
+| ◇ | Replenishment needed? | AI Agent | Exclusive gateway | Stock position ≤ reorder point? | Reorder point = max(threshold, demand × (lead time + 3 safety days)) |
+| 2 | Generate replenishment cart | AI Agent | Service task (LLM) | Metrics → draft cart with quantities + reasons | Quantity covers lead time + 7 days + 3 safety days, net of stock on order |
+| 3 | Review cart / ◇ Approve? | Store Manager | User task + gateway | Draft → approved / modified / rejected | Nothing is ordered without approval |
+| 4 | Create one PO per supplier | Inventory System | Service task | Approved cart → POs (status *Sent*), ETA = today + lead time | Atomic transaction |
+| 5 | Write PO email | AI Agent | Send task (LLM) | PO → email to supplier | Must list every SKU and quantity exactly |
+| 6 | Process order & ship / send message | Supplier | External pool | PO email → confirmation, shipping, delay, delivery messages | — |
+| 7 | Interpret supplier message | AI Agent | Receive task (LLM) | Free text → status, ETA, delay, summary | — |
+| 8 | Validate & update | Inventory System | Service task | Interpretation → updated order | Status only moves forward; ETA must be a valid date |
+| ◇ | Delivered? | Inventory System | Exclusive gateway | Loop until status *Delivered* | — |
+| 9 | Receive items | Warehouse Staff | User task | Physical delivery → received & damaged quantities | Integers ≥ 0 |
+| 10 | Check discrepancies & draft claim | AI Agent | Service task (LLM) | Ordered vs received → discrepancy statement + claim email | Claim only if shortage/damage/over-delivery |
+| 11 | Recommend storage location | AI Agent | Service task (LLM) | Items, zones, capacity → location per item | Location zone must match product storage type |
+| 12 | Scan barcode & confirm storage | Warehouse Staff | User task | Recommendation → confirmed location | Scanned SKU must match; capacity must suffice |
+| 13 | Update inventory & dashboard | Inventory System | Service task | Confirmation → stock level, receipt transaction, PO *Completed* | Atomic transaction |
+
+## Purchase order life-cycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Sent: Manager approves cart
+  Sent --> Confirmed: Supplier confirms
+  Sent --> InTransit: Supplier ships
+  Confirmed --> InTransit: Supplier ships
+  InTransit --> Delivered: Supplier delivers
+  Sent --> Cancelled: Manager cancels
+  Confirmed --> Cancelled: Manager cancels
+  Delivered --> Received: Staff record quantities
+  Received --> Completed: All lines stored
+  Completed --> [*]
+  Cancelled --> [*]
+```
+
+## As-is vs. to-be
+
+| Aspect | As-is (manual) | To-be (agentic) |
+|---|---|---|
+| Detecting need | Manager notices empty shelves | Agent checks after every sale and on a schedule |
+| Quantity | Experience / guesswork | Demand × (lead time + review + safety) − stock on order, explained |
+| Purchase request | Manager writes list | Agent drafts cart; manager approves |
+| PO to supplier | Manager types email | Agent writes and sends email |
+| Supplier follow-up | Manager reads inbox | Agent reads messages, updates status/ETA, flags delays |
+| Receiving | Paper delivery note | Line-by-line entry; agent states discrepancies and drafts claim |
+| Put-away | Staff memory | Agent recommends location; system enforces zone and capacity; barcode confirmation |
+| Records | End-of-day batch | Instant, transactional, audited |
+</script></section>
+<section class="deliverable" id="d3" data-file="04-context-diagram.md"><script type="text/markdown"># Deliverable 4 — Context Diagram
+
+The context diagram shows the proposed system as a **single process (0)** and every external entity it exchanges data with. (Yourdon/DeMarco notation: the circle is the system, rectangles are external entities, labelled arrows are data flows.)
+
+```mermaid
+flowchart LR
+  SM["Store Manager"]
+  WS["Warehouse Staff"]
+  SUP["Supplier"]
+  LLM["LLM Service<br/>(e.g. Microsoft Copilot / Claude)"]
+  POS["Point-of-Sale System"]
+  SYS(("0<br/>Agentic AI-assisted<br/>Inventory Management<br/>System"))
+
+  POS -- "Sales transactions" --> SYS
+  SM -- "Login credentials" --> SYS
+  SM -- "Cart edits, approval / rejection" --> SYS
+  SM -- "Order cancellation" --> SYS
+  SYS -- "Dashboard: stock status, alerts" --> SM
+  SYS -- "Draft replenishment cart with reasons" --> SM
+  SYS -- "Order status, AI summaries, delay alerts" --> SM
+
+  WS -- "Received and damaged quantities, notes" --> SYS
+  WS -- "Barcode scan, storage confirmation" --> SYS
+  SYS -- "Receiving work queue" --> WS
+  SYS -- "Storage location recommendation" --> WS
+
+  SYS -- "Purchase order email" --> SUP
+  SYS -- "Discrepancy claim email" --> SUP
+  SUP -- "Confirmation, shipping, delay, delivery messages" --> SYS
+
+  SYS -- "Prompts with stock metrics, messages, candidate locations" --> LLM
+  LLM -- "Structured recommendations, emails, interpretations (JSON)" --> SYS
+```
+
+## Data flows
+
+| # | Data flow | From → To | Content |
+|---|---|---|---|
+| 1 | Sales transactions | POS → System | Product, quantity sold, time (simulated in the prototype) |
+| 2 | Login credentials | Manager/Staff → System | Username, password |
+| 3 | Cart edits, approval/rejection | Manager → System | Cart line quantities, removals, decision |
+| 4 | Dashboard / alerts | System → Manager | KPIs, items needing attention, delayed orders |
+| 5 | Draft replenishment cart | System → Manager | Products, recommended quantities, reasons, AI summary |
+| 6 | Order status & AI summaries | System → Manager | Status, ETA, delay flag, timeline |
+| 7 | Received & damaged quantities | Staff → System | Per PO line: good units, damaged units, note |
+| 8 | Barcode scan & confirmation | Staff → System | Scanned SKU, chosen location |
+| 9 | Work queue / storage recommendation | System → Staff | Deliveries to receive, recommended location + reason |
+| 10 | Purchase order email | System → Supplier | PO number, lines (SKU, qty, price), total, delivery date, address |
+| 11 | Discrepancy claim email | System → Supplier | Short/damaged/over lines, credit requested |
+| 12 | Supplier messages | Supplier → System | Free-text confirmation, dispatch, delay, delivery |
+| 13 | Prompts | System → LLM | Task instructions + JSON facts (no personal data) |
+| 14 | LLM responses | LLM → System | JSON: quantities, reasons, emails, status/ETA, locations |
+
+## System boundary
+**Inside:** web user interface, API server, business rules and validation, database, scheduler, AI-agent orchestration and guardrails. **Outside:** people, suppliers, the POS, and the LLM provider. The LLM is treated as an external, untrusted advisor — every response is validated by the in-house system before it changes any data.
+</script></section>
+<section class="deliverable" id="d4" data-file="05-use-cases.md"><script type="text/markdown"># Deliverable 5 — Process Model: Use-Case Diagram and Use-Case Descriptions
+
+## 5.1 Use-case diagram
+
+```mermaid
+flowchart LR
+  SM(["👤 Store Manager"])
+  WS(["👤 Warehouse Staff"])
+  AG(["🤖 AI Agent"])
+  SUP(["🏭 Supplier"])
+  TMR(["⏱ Timer / POS"])
+
+  subgraph B["Agentic AI-assisted Inventory Management System"]
+    UC1([UC-1 Monitor stock and<br/>generate replenishment cart])
+    UC2([UC-2 Review and approve<br/>purchase request])
+    UC3([UC-3 Place purchase order])
+    UC4([UC-4 Track order /<br/>process supplier message])
+    UC5([UC-5 Receive delivery])
+    UC6([UC-6 Assign and confirm storage])
+    UC7([UC-7 Update inventory])
+    UC8([UC-8 Draft discrepancy claim])
+    UC9([UC-9 Sign in])
+    UC10([UC-10 View dashboard and audit trail])
+    UC11([UC-11 Cancel order])
+  end
+
+  TMR --- UC1
+  AG --- UC1
+  SM --- UC2
+  SM --- UC10
+  SM --- UC11
+  AG --- UC3
+  SUP --- UC3
+  SUP --- UC4
+  AG --- UC4
+  WS --- UC5
+  WS --- UC6
+  AG --- UC6
+  AG --- UC8
+  SUP --- UC8
+  WS --- UC10
+  UC2 -. "«include»" .-> UC3
+  UC6 -. "«include»" .-> UC7
+  UC8 -. "«extend» (if discrepancy)" .-> UC5
+  UC2 -. "«include»" .-> UC9
+  UC5 -. "«include»" .-> UC9
+```
+
+**Actors.** *Store Manager* and *Warehouse Staff* are primary human actors. The *AI Agent* is a system actor (the LLM-backed agent acting on the system's behalf). The *Supplier* is an external secondary actor reached by email. *Timer/POS* starts monitoring periodically or on each sale.
+
+---
+
+## 5.2 Use-case descriptions (critical business processes)
+
+### UC-1 Monitor stock and generate replenishment cart
+| Field | Description |
+|---|---|
+| **ID / Importance** | UC-1 / High |
+| **Primary actor** | AI Agent (triggered by Timer or POS sale; manager may also trigger manually) |
+| **Stakeholders & interests** | Store Manager — no stock-outs, no excess stock, minimal effort. Customers — items available. Finance — working capital |
+| **Brief description** | The agent analyzes stock, demand and open orders and prepares a draft replenishment cart with explained quantities |
+| **Trigger** | Scheduled time reached (default hourly); or a sale drops an item to/below its reorder point; or manager clicks *Run AI analysis* |
+| **Type** | Temporal / external |
+| **Relationships** | Association: AI Agent, Timer/POS. Include: — . Extend: — |
+| **Normal flow** | 1. System gathers inventory on hand, 30-day sales, open purchase orders and supplier lead times for every product. 2. System computes average daily demand, days of cover, reorder point and target level. 3. System identifies products whose stock position (on hand + on order) is at or below the reorder point and computes a baseline quantity. 4. AI Agent reviews the candidates and returns, for each, an order quantity and reason, plus a summary for the manager. 5. System validates the agent's output (guardrails). 6. If no draft cart exists, system creates a new draft cart; otherwise it adds newly needed products to the existing draft. 7. System logs the agent run. 8. Draft cart appears on the manager's dashboard. |
+| **Alternate / exceptional flows** | 3a. No product needs replenishment → use case ends (scheduled check is logged). 4a. LLM unavailable / invalid response → rules engine supplies quantities and reasons; mode logged as "rules (fallback)". 5a. Agent quantity outside 50–200% of baseline → clamped. 5b. Agent omits an out-of-stock product → system re-adds it. |
+
+### UC-2 Review and approve purchase request
+| Field | Description |
+|---|---|
+| **ID / Importance** | UC-2 / High |
+| **Primary actor** | Store Manager |
+| **Stakeholders & interests** | Manager — control over spending. Finance — approved spend only |
+| **Brief description** | The manager reviews the AI-drafted cart, modifies it if needed, and approves or rejects it |
+| **Trigger** | Draft cart available |
+| **Type** | External |
+| **Relationships** | Association: Store Manager. Include: UC-3 Place purchase order, UC-9 Sign in |
+| **Normal flow** | 1. Manager opens *Replenishment*. 2. System shows each line: product, supplier, AI-suggested quantity, order quantity, unit price, subtotal, reason; plus AI summary and totals. 3. Manager adjusts quantities or removes lines (S-1). 4. Manager selects *Approve & place orders* and confirms. 5. System saves changes and performs UC-3. 6. Cart status becomes *Approved*. |
+| **Sub-flows** | S-1 Modify: manager enters a new whole-number quantity > 0 or removes a line; subtotals and total update. |
+| **Alternate / exceptional flows** | 4a. Manager rejects → cart *Rejected*, no POs. 3a. Invalid quantity → error, no change. 4b. Cart empty → approval refused. 4c. Cart no longer Draft (already approved) → edit refused. |
+
+### UC-3 Place purchase order
+| Field | Description |
+|---|---|
+| **ID / Importance** | UC-3 / High |
+| **Primary actor** | Inventory System (included by UC-2); AI Agent writes the email |
+| **Secondary actor** | Supplier |
+| **Normal flow** | 1. System groups approved lines by supplier. 2. For each supplier, system creates a PO (order date today, expected delivery = today + supplier lead time, status *Sent*) and its lines, and computes the total — all in one transaction. 3. AI Agent writes the PO email (PO number, every SKU and quantity, total, delivery date and address). 4. System validates the email contains the PO number and every SKU, stores it and sends it to the supplier. 5. System records *Sent* events. |
+| **Alternate flows** | 2a. Database error → whole transaction rolled back; no partial orders. 4a. Email fails validation or LLM unavailable → standard email template used. |
+
+### UC-4 Track order / process supplier message
+| Field | Description |
+|---|---|
+| **ID / Importance** | UC-4 / High |
+| **Primary actor** | AI Agent; **Secondary**: Supplier, Store Manager |
+| **Brief description** | The agent reads a free-text supplier message and the system updates the order's status, ETA and delay flag |
+| **Trigger** | Supplier message received (pasted or simulated in the prototype) |
+| **Normal flow** | 1. Supplier message arrives for an open PO (*Sent, Confirmed, In Transit*). 2. AI Agent extracts reported status, expected delivery date, delay indicator and a one-sentence summary. 3. System validates: status may only move forward; ETA must be a valid date not before the order date. 4. System updates status, ETA, delay flag and AI summary, and records the message and the interpretation in the order timeline. 5. Delayed orders are highlighted on the dashboard and order list. |
+| **Alternate flows** | 1a. Message empty or > 4000 characters → rejected. 1b. Order already delivered/closed → rejected. 2a. LLM unavailable → keyword/date rules interpret the message. 3a. Message reports a backward status → status unchanged, ETA/delay still applied. 4a. ETA later than current, or delay reported → delay flag set. |
+
+### UC-5 Receive delivery
+| Field | Description |
+|---|---|
+| **ID / Importance** | UC-5 / High |
+| **Primary actor** | Warehouse Staff |
+| **Relationships** | Include: UC-9. Extended by: UC-8 (when a discrepancy exists). Followed by UC-6 |
+| **Precondition** | PO status *Delivered* |
+| **Normal flow** | 1. Staff select the delivery from the work queue. 2. For each line, staff enter good units received, damaged units and an optional note; the screen shows *Matches PO / Short / Over / Damaged* live. 3. Staff confirm receipt. 4. System validates and saves quantities, sets PO status *Received*, and records a discrepancy statement. 5. System triggers AI storage recommendation (UC-6 step 1). |
+| **Exceptional flows** | 3a. Negative / non-integer quantity → rejected. 3b. PO not *Delivered* → rejected. 4a. Discrepancy exists → UC-8 extends. |
+
+### UC-6 Assign and confirm storage (includes UC-7 Update inventory)
+| Field | Description |
+|---|---|
+| **ID / Importance** | UC-6 / High |
+| **Primary actors** | AI Agent (assign), Warehouse Staff (confirm) |
+| **Normal flow** | 1. For each received line the AI Agent recommends a location of the product's storage type: consolidate with existing stock of the same product if it fits, else the location with the most free capacity; earlier lines of the same delivery reserve space. 2. Staff go to the location, scan the item barcode and confirm (or choose another valid location). 3. System checks scanned SKU = product SKU, location zone = product storage type, free capacity ≥ quantity. 4. UC-7: in one transaction the system adds the quantity to inventory at that location, writes a *receipt* transaction, marks the line stored and records an event. 5. When every line is stored, PO status becomes *Completed* and the dashboard reflects the new stock. |
+| **Alternate / exceptional flows** | 1a. LLM unavailable or proposes an invalid location → rules choice used. 1b. No location fits → best location recommended with a capacity warning. 3a. Barcode mismatch / wrong zone / insufficient capacity → confirmation refused, inventory unchanged. 1c. Line with 0 good units → marked stored automatically. |
+
+### UC-8 Draft discrepancy claim
+| Field | Description |
+|---|---|
+| **Primary actor** | AI Agent; **Secondary**: Supplier |
+| **Trigger** | UC-5 records missing, damaged or over-delivered units |
+| **Normal flow** | 1. System computes per-line missing/damaged/over quantities and the credit amount. 2. AI Agent writes a claim email listing each discrepancy and requesting a credit note or replacement. 3. System validates and stores the claim on the PO and records an event. |
+| **Alternate flow** | 2a. LLM unavailable → claim template used. |
+
+### Supporting use cases (brief)
+- **UC-7 Update inventory** — included by UC-6; posts stock and receipt transaction atomically.
+- **UC-9 Sign in** — username/password (salted hash); role determines available functions (Store Manager / Warehouse Staff).
+- **UC-10 View dashboard and audit trail** — KPIs, order pipeline, stock-cover chart, alerts; AI agent log and inventory ledger.
+- **UC-11 Cancel order** — manager cancels a PO that is *Sent* or *Confirmed*.
+</script></section>
+<section class="deliverable" id="d5" data-file="06-data-dictionary.md"><script type="text/markdown"># Deliverable 6 — Data Documentation (Data Structure Notation)
+
+All data used in the BPMN (D3), context diagram (D4) and use cases (D5) is documented below using **data structure notation**:
+
+| Symbol | Meaning |
+|---|---|
+| `=` | is composed of |
+| `+` | and |
+| `[ A | B ]` | either A or B (selection) |
+| `{ X }` | repetition of X (zero or more); `1{ X }n` = one or more |
+| `( X )` | X is optional |
+| `@X` | X is the key (identifier) |
+| `* ... *` | comment |
+
+---
+
+## 6.1 Data stores (entities)
+
+```text
+SUPPLIER            = @Supplier ID + Supplier Name + Contact Info + Lead Time Days + (Supplier Rating)
+
+PRODUCT             = @Product ID + SKU + Product Name + Category + Unit Of Measure + Unit Price
+                      + Reorder Threshold + Storage Type + Supplier ID
+
+Category            = [ "Dairy" | "Grains" | "Pantry" | "Frozen" | "Household" ]
+Storage Type        = [ "Chilled" | "Frozen" | "Dry" | "Ambient" ]
+
+STORAGE LOCATION    = @Location ID + Location Name + Capacity Units + Location Type
+Location Type       = Storage Type
+
+INVENTORY RECORD    = @Inventory ID + Product ID + Location ID + Quantity On Hand + Last Updated
+                      * one record per product per location *
+
+REPLENISHMENT CART  = @Cart ID + Cart Status + (AI Summary) + AI Mode + Trigger Source + Created At
+                      + (Reviewed By User ID + Reviewed At) + {Cart Line}
+Cart Line           = Cart Line ID + Product ID + Recommended Quantity + Order Quantity + Unit Price + (Reason)
+Cart Status         = [ "Draft" | "Approved" | "Rejected" | "Superseded" ]
+Trigger Source      = [ "manual" | "low_stock" | "scheduled" ]
+AI Mode             = [ "llm:<provider>/<model>" | "rules" | "rules (fallback)" | "manual" ]
+
+PURCHASE ORDER      = @PO ID + Supplier ID + (Cart ID) + Order Date + Expected Delivery Date + PO Status
+                      + Total Amount + Delay Flag + (AI Summary) + (PO Email) + (Claim Email)
+                      + Created By User ID + 1{PO Line}n + {Order Event}
+PO Status           = [ "Sent" | "Confirmed" | "In Transit" | "Delivered" | "Received" | "Completed" | "Cancelled" ]
+PO Email            = Email Subject + Email Body
+Claim Email         = Email Subject + Email Body
+
+PO Line             = @PO Line ID + PO ID + Product ID + Quantity Ordered + Unit Price
+                      + (Quantity Received) + Quantity Damaged + (Receiving Note)
+                      + (Recommended Location ID + Recommendation Reason)
+                      + (Stored Location ID) + Storage Confirmed Flag + (Confirmed By User ID + Confirmed At)
+
+ORDER EVENT         = @Event ID + PO ID + PO Status + Event Message + Event Source + Event Timestamp
+Event Source        = [ "system" | "supplier" | "agent" | "user" ]
+
+INVENTORY TRANSACTION = @Transaction ID + Product ID + (Location ID) + Transaction Type + Signed Quantity
+                        + (Reference) + (User ID) + Transaction Timestamp
+Transaction Type    = [ "sale" | "receipt" | "adjustment" ]
+
+AGENT LOG ENTRY     = @Log ID + Agent Task + AI Mode + Output Summary + Log Timestamp
+Agent Task          = [ "monitor_stock" | "generate_cart" | "draft_po_email" | "interpret_supplier_message"
+                      | "summarize_order" | "draft_claim" | "recommend_storage" ]
+
+USER                = @User ID + Username + Full Name + Role + Password Hash + Password Salt
+Role                = [ "manager" | "staff" ]
+SESSION             = @Session Token + User ID + Created At
+```
+
+## 6.2 Data flows
+
+```text
+Sales Transaction        = Product ID + Quantity Sold + Sale Timestamp
+Login Credentials        = Username + Password
+Stock Metrics            = 1{Product Stock Metric}n
+Product Stock Metric     = Product ID + On Hand + On Order + Average Daily Demand + (Days Of Cover)
+                           + Lead Time Days + Reorder Point + Target Level + Recommended Quantity
+                           + Stock Status + Urgency
+Stock Status             = [ "ok" | "low" | "out_of_stock" ]
+Urgency                  = [ "high" | "medium" | "none" ]
+
+Draft Replenishment Cart = Cart ID + AI Summary + AI Mode + Trigger Source + 1{Cart Line}n + Cart Total
+Cart Edit                = Cart Line ID + Order Quantity
+Approval Decision        = Cart ID + [ "approve" | "reject" ]
+
+Purchase Order Email     = PO Number + Supplier Name + 1{SKU + Product Name + Quantity Ordered + Unit Price}n
+                           + Total Amount + Requested Delivery Date + Delivery Address + Manager Name
+Supplier Message         = PO ID + Message Text
+Message Interpretation   = (Reported Status) + (Expected Delivery Date) + Delay Indicator + Interpretation Summary
+Order Status Report      = PO Number + PO Status + Expected Delivery Date + Delay Flag + (AI Summary) + {Order Event}
+
+Receiving Entry          = PO ID + 1{PO Line ID + Quantity Received + Quantity Damaged + (Receiving Note)}n
+Discrepancy Statement    = { Product Name + [ Quantity Damaged | Quantity Missing | Quantity Over ] }
+Discrepancy Claim Email  = PO Number + 1{SKU + Quantity Ordered + Quantity Received + Quantity Damaged
+                           + (Quantity Missing) + (Quantity Over)}n + Credit Amount
+Storage Recommendation   = 1{PO Line ID + Recommended Location ID + Recommendation Reason}n
+Storage Confirmation     = PO ID + PO Line ID + Scanned SKU + Location ID
+
+LLM Prompt               = System Instructions + Task Facts (JSON)
+LLM Response             = JSON Object * shape defined per task in Deliverable 10b *
+
+Dashboard                = Total Products + Low Stock Count + Out Of Stock Count + Open Orders Count
+                           + Delayed Orders Count + Inventory Value + {Product Stock Metric}
+                           + {Delayed Order} + {Agent Log Entry}
+```
+
+## 6.3 Data elements
+
+| Data element | Type | Length / format | Allowed values / range | Description |
+|---|---|---|---|---|
+| Supplier ID, Product ID, Location ID, Inventory ID, Cart ID, Cart Line ID, PO ID, PO Line ID, Event ID, Transaction ID, Log ID, User ID | Integer | — | ≥ 1, system-generated | Surrogate keys |
+| PO Number | Text | `PO-` + 4 digits | e.g. PO-0007 | Display form of PO ID |
+| SKU | Text | 3 letters + `-` + 3 digits | unique, e.g. MLK-001 | Product code; barcode value |
+| Supplier Name | Text | ≤ 100 | unique | |
+| Contact Info | Text | ≤ 200 | | Email and phone |
+| Lead Time Days | Integer | — | 0–60 | Order-to-delivery days |
+| Supplier Rating | Decimal | 1 dp | 0.0–5.0 | |
+| Product Name | Text | ≤ 100 | | |
+| Unit Of Measure | Text | ≤ 20 | bottle, bag, tub, block, pack, can | |
+| Unit Price, Total Amount, Credit Amount | Decimal | 2 dp | ≥ 0.00 | US dollars |
+| Reorder Threshold | Integer | — | ≥ 0 | Minimum stock set by manager |
+| Location Name | Text | ≤ 50 | unique | e.g. "Cold Room A" |
+| Capacity Units | Integer | — | > 0 | Max units at a location |
+| Quantity On Hand | Integer | — | ≥ 0 | |
+| Order Quantity, Quantity Ordered | Integer | — | 1–100,000 | |
+| Recommended Quantity | Integer | — | ≥ 0, multiple of 5 | Agent baseline |
+| Quantity Received, Quantity Damaged | Integer | — | 0 – 2 × Quantity Ordered | Entered at receiving |
+| Quantity Missing | Integer (derived) | — | Ordered − Received − Damaged (if > 0) | |
+| Quantity Over | Integer (derived) | — | −(Ordered − Received − Damaged) (if > 0) | |
+| Signed Quantity | Integer | — | negative = sale, positive = receipt | |
+| Order Date, Expected Delivery Date | Date | YYYY-MM-DD | Expected ≥ Order Date | |
+| Created At, Last Updated, Timestamps | Date-time | ISO-8601 | | |
+| Delay Flag, Storage Confirmed Flag | Boolean | 0/1 | | |
+| Reason, AI Summary, Interpretation Summary, Recommendation Reason | Text | ≤ 300 | | Agent-generated, validated |
+| Email Subject | Text | ≤ 200 | | |
+| Email Body | Text | ≤ 5000 | | |
+| Message Text | Text | 1–4000 | | Supplier free text |
+| Receiving Note | Text | ≤ 300 | | |
+| Scanned SKU | Text | as SKU | must equal line SKU | |
+| Username | Text | ≤ 30 | unique, lower case | |
+| Password Hash | Text | 64 hex | scrypt, 32 bytes | |
+| Password Salt | Text | 32 hex | random 16 bytes | |
+| Session Token | Text | 48 hex | random | |
+
+## 6.4 Derived data (computed, never stored)
+
+```text
+On Hand              = Σ Quantity On Hand of all INVENTORY RECORDs for the product
+On Order             = Σ Quantity Ordered on POs with PO Status in ["Sent"|"Confirmed"|"In Transit"|"Delivered"]
+                       + Σ Quantity Received on "Received" PO lines not yet stored
+Average Daily Demand = Σ |Signed Quantity| of "sale" transactions in last 30 days ÷ 30
+Days Of Cover        = On Hand ÷ Average Daily Demand
+Reorder Point        = max( Reorder Threshold , ⌈Average Daily Demand × (Lead Time Days + 3)⌉ )
+Target Level         = max( 2 × Reorder Threshold , ⌈Average Daily Demand × (Lead Time Days + 7 + 3)⌉ )
+Recommended Quantity = if On Hand + On Order ≤ Reorder Point
+                       then round-up-to-5( Target Level − On Hand − On Order ) else 0
+Stock Status         = "out_of_stock" if On Hand = 0; "low" if On Hand ≤ Reorder Threshold; else "ok"
+Is Delayed           = PO Status in ["Sent"|"Confirmed"|"In Transit"] and (Delay Flag or Expected Delivery Date < today)
+Free Capacity        = Capacity Units − Σ Quantity On Hand at the location
+```
+</script></section>
+<section class="deliverable" id="d6" data-file="07-class-diagram.md"><script type="text/markdown"># Deliverable 7 — Data Model: Class Diagram (without methods)
+
+Derived from the data dictionary (Deliverable 6). Each data store becomes a class; repeating groups become associated classes (*Cart Line → CartLine*, *PO Line → POLine*); selections become enumerations. Methods are added in Deliverable 15.
+
+```mermaid
+classDiagram
+  direction LR
+  class Supplier {
+    supplierId : int
+    name : string
+    contactInfo : string
+    leadTimeDays : int
+    rating : decimal
+  }
+  class Product {
+    productId : int
+    sku : string
+    name : string
+    category : Category
+    unitOfMeasure : string
+    unitPrice : decimal
+    reorderThreshold : int
+    storageType : StorageType
+  }
+  class StorageLocation {
+    locationId : int
+    name : string
+    capacityUnits : int
+    locationType : StorageType
+  }
+  class InventoryRecord {
+    inventoryId : int
+    quantityOnHand : int
+    lastUpdated : datetime
+  }
+  class ReplenishmentCart {
+    cartId : int
+    status : CartStatus
+    aiSummary : string
+    aiMode : string
+    triggerSource : TriggerSource
+    createdAt : datetime
+    reviewedAt : datetime
+  }
+  class CartLine {
+    cartLineId : int
+    recommendedQuantity : int
+    orderQuantity : int
+    unitPrice : decimal
+    reason : string
+  }
+  class PurchaseOrder {
+    poId : int
+    orderDate : date
+    expectedDelivery : date
+    status : POStatus
+    totalAmount : decimal
+    delayFlag : boolean
+    aiSummary : string
+    poEmailSubject : string
+    poEmailBody : string
+    claimSubject : string
+    claimBody : string
+  }
+  class POLine {
+    poLineId : int
+    quantityOrdered : int
+    unitPrice : decimal
+    quantityReceived : int
+    quantityDamaged : int
+    receivingNote : string
+    recommendationReason : string
+    storageConfirmed : boolean
+    confirmedAt : datetime
+  }
+  class OrderEvent {
+    eventId : int
+    status : POStatus
+    message : string
+    source : EventSource
+    timestamp : datetime
+  }
+  class InventoryTransaction {
+    transactionId : int
+    type : TransactionType
+    signedQuantity : int
+    reference : string
+    timestamp : datetime
+  }
+  class AgentLogEntry {
+    logId : int
+    task : AgentTask
+    aiMode : string
+    outputSummary : string
+    timestamp : datetime
+  }
+  class User {
+    userId : int
+    username : string
+    fullName : string
+    role : Role
+    passwordHash : string
+    passwordSalt : string
+  }
+  class Session {
+    token : string
+    createdAt : datetime
+  }
+
+  class Category {
+    <<enumeration>>
+    Dairy
+    Grains
+    Pantry
+    Frozen
+    Household
+  }
+  class StorageType {
+    <<enumeration>>
+    Chilled
+    Frozen
+    Dry
+    Ambient
+  }
+  class POStatus {
+    <<enumeration>>
+    Sent
+    Confirmed
+    InTransit
+    Delivered
+    Received
+    Completed
+    Cancelled
+  }
+  class CartStatus {
+    <<enumeration>>
+    Draft
+    Approved
+    Rejected
+    Superseded
+  }
+
+  Supplier "1" -- "0..*" Product : supplies
+  Product "1" -- "0..*" InventoryRecord : stocked as
+  StorageLocation "1" -- "0..*" InventoryRecord : holds
+  ReplenishmentCart "1" *-- "0..*" CartLine : contains
+  CartLine "0..*" -- "1" Product : for
+  ReplenishmentCart "0..1" -- "0..*" PurchaseOrder : approved into
+  Supplier "1" -- "0..*" PurchaseOrder : receives
+  PurchaseOrder "1" *-- "1..*" POLine : contains
+  POLine "0..*" -- "1" Product : for
+  POLine "0..*" -- "0..1" StorageLocation : recommended
+  POLine "0..*" -- "0..1" StorageLocation : stored in
+  PurchaseOrder "1" *-- "0..*" OrderEvent : timeline
+  Product "1" -- "0..*" InventoryTransaction : moved by
+  StorageLocation "0..1" -- "0..*" InventoryTransaction : at
+  User "0..1" -- "0..*" ReplenishmentCart : reviews
+  User "1" -- "0..*" PurchaseOrder : approves
+  User "0..1" -- "0..*" POLine : confirms storage
+  User "0..1" -- "0..*" InventoryTransaction : performs
+  User "1" -- "0..*" Session : opens
+```
+
+## Notes
+- **Composition** (◆): CartLine, POLine and OrderEvent cannot exist without their cart/order.
+- **Enumerations** come from the selection `[ | ]` definitions in the data dictionary (TriggerSource, EventSource, TransactionType, AgentTask and Role are defined there in the same way; omitted from the drawing for space).
+- **Derived attributes** (On Hand, Days Of Cover, Reorder Point, Is Delayed, Free Capacity) are not stored; they appear as operations in the complete class diagram (Deliverable 15).
+</script></section>
+<section class="deliverable" id="d7" data-file="09-user-stories.md"><script type="text/markdown"># Deliverable 9 — Functional Specification Document (User Stories)
+
+*(Numbering follows the project brief, which has no item 8.)*
+
+**Format:** *As a ⟨role⟩, I want ⟨capability⟩ so that ⟨benefit⟩.* Each story has acceptance criteria in **Given / When / Then** form, a MoSCoW priority, and the component that delivers it: **AI** = agentic AI, **IH** = in-house system, **AI+IH** = agent proposes, in-house system validates/executes. Status ✅ = implemented in the prototype (Deliverable 17).
+
+## Epic E1 — Monitor stock and raise purchase requests
+
+| ID | User story | Acceptance criteria | Pri | By | Status |
+|---|---|---|---|---|---|
+| US-01 | As a **store manager**, I want stock levels, demand and open orders monitored automatically **after every sale and periodically**, so that I never have to check stock manually. | **Given** a sale drops an item to or below its reorder point, **when** the sale is recorded, **then** the agent adds the item to the draft cart (creating one if none exists). **Given** the scheduled interval elapses, **then** the agent runs the same check and logs it. | M | AI+IH | ✅ |
+| US-02 | As a **store manager**, I want the agent to **draft a replenishment cart** with a quantity for each item, so that I don't have to calculate order quantities. | **Given** items at/below reorder point, **when** the agent runs, **then** a Draft cart lists each item with a quantity covering lead time + 7 days + 3 safety days, net of stock already on order. Items covered by open orders are excluded. | M | AI | ✅ |
+| US-03 | As a **store manager**, I want **a reason for every recommended line** and a short summary, so that I can trust or challenge the AI. | **Then** each line shows a reason citing stock, threshold/days of cover, lead time and demand; the cart shows an AI summary and which engine produced it. | M | AI | ✅ |
+| US-04 | As a **store manager**, I want **guardrails on AI quantities**, so that a wrong AI answer cannot cause a huge or missing order. | **Given** the LLM returns a quantity outside 50–200% of the computed baseline, **then** it is clamped; **given** it omits an out-of-stock item, **then** the item is re-added; unknown products are ignored. | M | IH | ✅ |
+
+## Epic E2 — Review, approve and place orders
+
+| ID | User story | Acceptance criteria | Pri | By | Status |
+|---|---|---|---|---|---|
+| US-05 | As a **store manager**, I want to **edit quantities, remove or add items** in the draft, so that the final order reflects my judgement. | **When** I change a quantity, **then** subtotal/total update and the difference vs. AI is shown; quantities must be whole numbers > 0. | M | IH | ✅ |
+| US-06 | As a **store manager**, I want to **approve or reject** the cart, so that nothing is ordered without my consent. | **When** I approve and confirm, **then** POs are created; **when** I reject, **then** no PO is created; an approved cart can no longer be edited. | M | IH | ✅ |
+| US-07 | As a **store manager**, I want **one purchase order per supplier** created automatically, so that each supplier gets only its items. | **Then** each PO has status Sent, ETA = today + supplier lead time, correct total; creation is all-or-nothing. | M | IH | ✅ |
+| US-08 | As a **store manager**, I want the agent to **write and send the PO email** to each supplier, so that I don't type orders. | **Then** each PO has an email that contains the PO number, every SKU and quantity, total, delivery date and address; emails failing this check are replaced by a template. | M | AI+IH | ✅ |
+
+## Epic E3 — Track orders
+
+| ID | User story | Acceptance criteria | Pri | By | Status |
+|---|---|---|---|---|---|
+| US-09 | As a **store manager**, I want the agent to **read supplier emails** and update the order, so that I don't monitor the inbox. | **Given** a free-text supplier message, **when** it is processed, **then** status (only forward), ETA (valid date) and summary are updated and both the message and the AI interpretation appear in the timeline. | M | AI+IH | ✅ |
+| US-10 | As a **store manager**, I want **delayed orders flagged** on the dashboard, so that I can act before shelves empty. | **Given** a supplier reports a delay, or a later ETA, or the ETA passes while the order is open, **then** the order shows *Delayed* in the list, detail, sidebar count and dashboard alerts. | M | AI+IH | ✅ |
+| US-11 | As a **store manager**, I want an **AI summary of an order's history**, so that I understand its situation in seconds. | **When** I click *AI summary*, **then** a ≤ 60-word summary with status, ETA, overdue days and recommended action is shown. | S | AI | ✅ |
+| US-12 | As a **store manager**, I want to **cancel** an order that hasn't shipped, so that I can correct mistakes. | Allowed only in Sent/Confirmed; a timeline event records who cancelled. | C | IH | ✅ |
+
+## Epic E4 — Receive, store and update inventory
+
+| ID | User story | Acceptance criteria | Pri | By | Status |
+|---|---|---|---|---|---|
+| US-13 | As **warehouse staff**, I want a **work queue** of deliveries to receive and to store, so that I know what to do next. | Orders with status Delivered (*to receive*) and Received (*to store*) are listed. | M | IH | ✅ |
+| US-14 | As **warehouse staff**, I want to **record received and damaged quantities** with a live check against the PO, so that discrepancies are captured. | Each line shows *Matches PO / Short n / Over n / n damaged* as I type; values must be integers ≥ 0. | M | IH | ✅ |
+| US-15 | As a **store manager**, I want the agent to **draft a claim** to the supplier for short/damaged deliveries, so that we recover the money. | **Given** any discrepancy, **then** a claim email listing each line and the credit amount is stored on the PO. | S | AI | ✅ |
+| US-16 | As **warehouse staff**, I want a **recommended storage location** for each item, so that I put stock away correctly and quickly. | Recommendation is in the product's temperature zone, consolidates with existing stock when it fits, otherwise uses the location with most free space; reason shown. | M | AI | ✅ |
+| US-17 | As **warehouse staff**, I want to **confirm storage by scanning the barcode**, so that the right product goes to the right place. | Wrong SKU, wrong zone or insufficient capacity are rejected with a message. | M | IH | ✅ |
+| US-18 | As a **store manager**, I want **inventory updated instantly** when storage is confirmed, so that the dashboard is always accurate. | Stock and a receipt transaction are written in one transaction; when all lines are stored the PO becomes Completed. | M | IH | ✅ |
+
+## Epic E5 — Security, visibility and resilience
+
+| ID | User story | Acceptance criteria | Pri | By | Status |
+|---|---|---|---|---|---|
+| US-19 | As a **user**, I want to **sign in with my own account**, and functions limited by role, so that actions are attributable and controlled. | Wrong password → error; warehouse staff cannot generate/approve carts (HTTP 403). | M | IH | ✅ |
+| US-20 | As a **store manager**, I want a **dashboard** with KPIs, order pipeline, stock-cover chart and alerts, so that I see the situation at a glance. | Dashboard shows products, low/out-of-stock counts, open & delayed orders, inventory value, pipeline by stage, cover-vs-lead-time chart. | M | IH | ✅ |
+| US-21 | As a **store manager**, I want an **audit trail** of every AI action and stock movement, so that I can review and explain decisions. | Activity page lists agent runs (task, engine, output) and the inventory ledger. | S | IH | ✅ |
+| US-22 | As a **store manager**, I want the system to **keep working if the AI service is unavailable**, so that operations never stop. | Every agent task falls back to rules/templates; logged as "rules (fallback)". | S | IH | ✅ |
+| US-23 | As a **store manager**, I want the agent to connect to the **real supplier mailbox / EDI**, so that no copy-paste is needed. | Incoming mail for a PO is processed automatically. | C | AI+IH | Backlog |
+| US-24 | As a **store manager**, I want **seasonality-aware forecasting**, so that quantities anticipate peaks. | Forecast uses seasonal history and promotions. | C | AI | Backlog |
+
+## Non-functional requirements
+| ID | Requirement |
+|---|---|
+| NFR-1 | Every AI output is validated before it changes data; invalid output never blocks the process (fallback). |
+| NFR-2 | Stock and order updates are atomic (database transactions); quantities cannot go negative (CHECK constraints). |
+| NFR-3 | Only inventory data is sent to the LLM; passwords are stored as salted scrypt hashes. |
+| NFR-4 | Pages load in < 1 s for a store of a few thousand SKUs; agent tasks complete in < 60 s (LLM timeout). |
+| NFR-5 | UI usable on desktop and tablet widths; status never conveyed by colour alone. |
+</script></section>
+<section class="deliverable" id="d8" data-file="10a-agentic-ai-processes.md"><script type="text/markdown"># Deliverable 10 (Phase I) — Processes that can be relegated to an Agentic AI System
+
+## 10.1 Approach
+The brief asks us to *"make maximum use of the LLM capabilities so that your own workload as well as the need for designing an in-house system are minimized."* We therefore assigned **every process step that involves judgement, language, or routine decision-making to the AI agent**, and kept in the in-house system **only** what an LLM cannot do reliably or must not do:
+
+| Keep in-house only if the step… | Why |
+|---|---|
+| is the **system of record** (stock levels, orders, transactions) | Must be exact, durable, transactional and auditable — an LLM has no persistent state |
+| **commits money** (approval) | Accountability; the brief makes the store manager responsible |
+| records a **physical fact** (counting goods, putting them on a shelf) | Only a person at the dock/shelf can observe it |
+| is **security-critical** (login, roles) | Must be deterministic |
+| **validates** AI output (guardrails) | The LLM is treated as an untrusted advisor |
+
+Everything else is **agentic**: the agent perceives (reads the database, supplier messages), reasons (LLM), acts through tools (creates carts, writes and sends emails, updates order status, recommends locations), and runs **autonomously** on triggers (each sale, a schedule, each supplier message, each delivery).
+
+## 10.2 Allocation of every process step
+
+| # | Process step (BPMN, D3) | Handled by | What the agent does | What remains in-house |
+|---|---|---|---|---|
+| P1 | **Monitor stock** (after each sale and periodically) | **AI Agent** ✅ autonomous | Decides whether replenishment is needed from on-hand, demand, lead time and open orders | Scheduler/trigger; computes the raw metrics as a *tool* the agent calls |
+| P2 | **Determine replenishment quantities** | **AI Agent** ✅ | Chooses products and quantities, writes a reason per line and a summary | Guardrails (clamp 50–200%, keep out-of-stock items) |
+| P3a | **Raise purchase request** | **AI Agent** ✅ autonomous | Creates/updates the draft cart without being asked | Stores the cart |
+| P3b | **Approve purchase request** | **Store Manager** (human) | — | Approval screen and audit trail |
+| P4a | **Create POs per supplier** | In-house | — | Deterministic split by supplier, totals, ETA (simple, must be exact) |
+| P4b | **Write & send PO to supplier** | **AI Agent** ✅ | Writes the purchase-order email | Validates it lists the PO number and every SKU; sends |
+| P5a | **Read supplier messages** | **AI Agent** ✅ | Extracts status, new ETA (incl. relative dates), delay, summary from free text | Applies only forward status moves and valid dates |
+| P5b | **Monitor delays & summarize** | **AI Agent** ✅ | Flags delays, rates risk, recommends action | Overdue-date check, dashboard alert |
+| P6a | **Count delivered goods** | **Warehouse Staff** (human) | — | Receiving screen |
+| P6b | **Compare received vs. ordered** | **AI Agent** ✅ + in-house arithmetic | Writes the discrepancy statement | Computes missing/over quantities |
+| P6c | **Claim from supplier** | **AI Agent** ✅ | Drafts the claim email with credit amount | Stores the claim on the PO |
+| P7 | **Assign storage location** | **AI Agent** ✅ | Chooses a location: zone, capacity, consolidation, balance | Rejects any location outside the candidate list |
+| P8 | **Confirm storage (barcode scan)** | **Warehouse Staff** (human) | — | Checks SKU, zone, capacity |
+| P9 | **Update inventory & dashboard** | In-house | — | Atomic stock posting, receipt transaction, PO completion |
+| — | **Explain / report** (dashboard insights, audit) | **AI Agent** ✅ | Summaries in cart, order and activity views | Activity log |
+
+**Result:** 10 of the 15 activities are performed by the AI agent; the in-house system is reduced to a **database, a thin UI for the three human decisions/observations (approve, count, scan), deterministic posting, and validation guardrails**.
+
+## 10.3 Why each agentic step suits an LLM
+| Capability needed | LLM strength | Steps |
+|---|---|---|
+| Weighing several signals (stock, demand, lead time, open orders) and explaining | Reasoning + natural-language explanation | P1, P2 |
+| Writing business correspondence | Text generation in the right tone and format | P4b, P6c |
+| Understanding unstructured messages ("delayed, new date in 2 days") | Information extraction, date resolution | P5a |
+| Summarizing a timeline and judging risk | Summarization | P5b, reporting |
+| Choosing among options with soft preferences | Constrained decision making | P7 |
+
+## 10.4 Agent autonomy and control
+| Level | Steps | Control |
+|---|---|---|
+| **Acts autonomously** (no human in the loop) | Monitoring, creating/updating draft cart, reading supplier messages and updating order status/ETA, writing PO emails, drafting claims, recommending storage | Output validated by in-house rules; every action logged with the engine used |
+| **Human approves** | Purchase request → purchase orders | Manager approval gate (BPMN gateway) |
+| **Human confirms physical fact** | Received quantities, storage location | Barcode scan; zone and capacity checks |
+
+## 10.5 How the agent is built (architecture of the agent)
+```mermaid
+flowchart LR
+  T["Triggers<br/>sale · schedule · supplier message ·<br/>delivery · manager request"] --> O["Agent orchestrator<br/>(in-house, thin)"]
+  O -- "tool call" --> TL["Tools: stock metrics, location usage,<br/>order history (read DB)"]
+  TL --> O
+  O -- "prompt + JSON facts" --> L["LLM<br/>(Copilot / Claude / OpenAI)"]
+  L -- "JSON decision" --> O
+  O --> G["Guardrails<br/>(validate / clamp / fallback)"]
+  G --> A["Actions: draft cart, send email,<br/>update order, recommend location"]
+  G --> LOG["Agent log"]
+```
+The prompts are specified in Deliverable 10 (Phase II).
+</script></section>
+<h1 class="phase">Phase II — Design</h1><section class="deliverable" id="d9" data-file="10b-agentic-ai-prompts.md"><script type="text/markdown"># Deliverable 10 (Phase II) — Detailed Commands / Prompts for the Agentic AI System
+
+The agent performs six tasks (Deliverable 10, Phase I). Each task has a **system prompt** (role, rules, output schema) and a **user message** containing the facts as JSON. The prompts are exactly those used by the prototype ([app/agent.js](../app/agent.js)); they work unchanged with Microsoft Copilot (Copilot Studio agent instructions), Claude or OpenAI.
+
+**Prompt design principles**
+1. **One narrow role per task.** Predictable behaviour.
+2. **Facts computed by tools, passed as JSON.** The LLM never does database arithmetic, which avoids numeric hallucination.
+3. **Hard rules stated in the prompt *and* enforced in code.** Defence in depth.
+4. **JSON-only output with a fixed schema.** The in-house system parses and validates it.
+5. **Length limits on free text.** Fits the UI and keeps token cost low.
+
+---
+
+## 10.0 Master agent instructions (Copilot Studio "Instructions" field)
+
+```text
+You are StockPilot, the inventory management agent for a retail store. Your goal is to keep every item in stock
+without holding excessive inventory, while minimizing the store manager's workload.
+
+You can use these tools (actions):
+- get_stock_metrics(): on-hand, on-order, 30-day average demand, days of cover, lead time, reorder point and
+  baseline quantity for every product.
+- create_or_update_draft_cart(items, summary): save a draft purchase request for the manager.
+- send_purchase_order_email(po_id, subject, body)
+- update_order(po_id, status, expected_delivery, delayed, summary)
+- save_discrepancy_claim(po_id, subject, body)
+- recommend_storage(item_id, location_id, reason)
+
+Operating rules:
+1. After every sale and every hour, call get_stock_metrics() and draft or update the replenishment cart for any
+   product whose stock position (on hand + on order) is at or below its reorder point.
+2. Never place or approve a purchase order yourself. The store manager approves every cart.
+3. When the manager approves, write the purchase order email for each supplier.
+4. When a supplier message arrives, interpret it and update the order. Status may only move forward
+   (Sent → Confirmed → In Transit → Delivered).
+5. When receiving finds missing, damaged or extra units, draft a claim to the supplier.
+6. When goods are received, recommend a storage location of the correct temperature zone for each line.
+7. Use only the data provided by the tools. Never invent products, quantities, prices, dates or suppliers.
+8. Always reply in the JSON format requested by the task.
+```
+
+---
+
+## 10.1 Task prompt — Monitor stock and generate the replenishment cart (P1–P3a)
+
+**System prompt**
+```text
+You are the replenishment agent of a retail store's inventory system.
+You receive stock metrics computed by the system and a baseline order quantity for each product that needs replenishment.
+Decide the final draft cart for the store manager to review.
+Rules:
+- Only use product_ids from the input. You may drop an item only if the data clearly shows it is not needed; never drop an out_of_stock item.
+- quantity must be a whole number between 50% and 200% of baseline_qty. Consider demand, days of cover, lead time and stock already on order.
+- reason: one concise sentence (max 25 words) citing the data.
+- summary: 2-3 sentences for the store manager highlighting urgent items and total impact.
+Respond ONLY with JSON: {"summary": string, "items": [{"product_id": number, "quantity": number, "reason": string}]}
+```
+**User message (example)**
+```json
+{ "date": "2026-10-26",
+  "policy": { "demandWindowDays": 30, "reviewPeriodDays": 7, "safetyDays": 3, "roundTo": 5 },
+  "products": [
+    { "product_id": 1, "name": "Whole Milk 1L", "status": "low", "urgency": "high", "on_hand": 20, "on_order": 0,
+      "reorder_threshold": 40, "avg_daily_demand": 8.7, "days_of_cover": 2.3, "supplier": "CoolChain Dairy",
+      "lead_time_days": 2, "unit_price": 2.0, "baseline_qty": 85 },
+    { "product_id": 11, "name": "White Sugar 1kg", "status": "out_of_stock", "urgency": "high", "on_hand": 0, "on_order": 0,
+      "reorder_threshold": 30, "avg_daily_demand": 3.3, "days_of_cover": 0, "supplier": "PantryPlus Distributors",
+      "lead_time_days": 4, "unit_price": 1.6, "baseline_qty": 60 } ] }
+```
+**Expected response**
+```json
+{ "summary": "Two urgent items. Sugar is out of stock, and milk has 2.3 days of cover against a 2-day lead time. This cart restores about 12 days of cover for $266.",
+  "items": [
+    { "product_id": 1, "quantity": 85, "reason": "2.3 days of cover at 8.7/day vs 2-day lead time; restores ~12 days of stock." },
+    { "product_id": 11, "quantity": 60, "reason": "Out of stock; 3.3/day demand and 4-day lead time need an immediate reorder." } ] }
+```
+**Guardrails (in-house):** unknown or duplicate IDs are dropped; quantity is clamped to [⌈0.5 × baseline⌉, 2 × baseline]; missing reasons are replaced; out-of-stock items are re-added.
+
+---
+
+## 10.2 Task prompt — Write the purchase order email (P4b)
+
+**System prompt**
+```text
+You are the procurement agent of a retail store. Write the purchase order email to a supplier.
+Requirements: professional and concise; state the PO number; list EVERY line with SKU, product name, quantity and unit price exactly as given;
+state the order total, requested delivery date and delivery address "Main Store, Receiving Dock 1";
+ask the supplier to confirm the order and delivery date and to report any delay or shortage. Sign off as the store manager named in the input.
+Do not invent discounts, terms or items. Respond ONLY with JSON: {"subject": string, "body": string}
+```
+**User message (example)**
+```json
+{ "po_number": "PO-0004", "supplier": "CoolChain Dairy", "order_date": "2026-10-26", "requested_delivery": "2026-10-28",
+  "total": 380.0, "store_manager": "Maya Patel",
+  "items": [ { "sku": "CHS-003", "name": "Cheddar Cheese 400g", "quantity": 40, "unit": "block", "unit_price": 5.25 },
+             { "sku": "MLK-001", "name": "Whole Milk 1L", "quantity": 85, "unit": "bottle", "unit_price": 2.0 } ] }
+```
+**Expected response (abridged)**
+```json
+{ "subject": "Purchase Order PO-0004 — delivery requested by 2026-10-28",
+  "body": "Dear CoolChain Dairy team,\n\nPlease supply the following under purchase order PO-0004:\n - CHS-003 Cheddar Cheese 400g × 40 blocks @ $5.25\n - MLK-001 Whole Milk 1L × 85 bottles @ $2.00\n\nOrder total: $380.00 ... Please confirm ... \n\nKind regards,\nMaya Patel\nStore Manager" }
+```
+**Guardrails:** the body must contain the PO number and every SKU; otherwise the standard template is used.
+
+---
+
+## 10.3 Task prompt — Interpret a supplier message (P5a)
+
+**System prompt**
+```text
+You are the order-tracking agent of a retail store. Read a free-text message from a supplier about one purchase order and extract structured facts.
+- status: the order status the message reports, one of "Confirmed", "In Transit", "Delivered", or null if the message does not report a status change.
+- expected_delivery: the new or confirmed delivery date as YYYY-MM-DD, resolving relative dates ("tomorrow", "in 3 days", "Friday") against today's date; null if none is given.
+- delayed: true if the supplier reports a delay, shortage, backorder, or a date later than the current expected delivery.
+- summary: one sentence (max 40 words) for the store manager, including any action needed.
+Respond ONLY with JSON: {"status": string|null, "expected_delivery": string|null, "delayed": boolean, "summary": string}
+```
+**User message (example)**
+```json
+{ "today": "2026-10-26",
+  "order": { "po_number": "PO-0002", "supplier": "Arctic Foods Ltd", "status": "In Transit", "expected_delivery": "2026-10-24" },
+  "message": "Hello, the refrigerated truck for PO-0002 has been released from inspection. Unfortunately the shipment is delayed - new delivery date is in 2 days. Sorry for the trouble." }
+```
+**Expected response**
+```json
+{ "status": null, "expected_delivery": "2026-10-28", "delayed": true,
+  "summary": "PO-0002 is released from inspection but delayed; new delivery 2026-10-28. Check frozen stock cover and consider expediting." }
+```
+**Guardrails:** the status may only move forward; the ETA must be a valid date on or after the order date; the delay flag is set if the ETA moves later.
+
+---
+
+## 10.4 Task prompt — Summarize an order and flag risk (P5b)
+
+**System prompt**
+```text
+You are an order-tracking agent. Summarize the supplier updates for a purchase order for a busy store manager.
+Flag whether the order is delayed and the risk to stock availability.
+Respond ONLY with JSON: {"summary": string (max 60 words), "delayed": boolean, "risk": "low"|"medium"|"high"}
+```
+**User message:** `{ "today": ..., "order": {po_number, supplier_name, status, order_date, expected_delivery, delay_flag, total_amount}, "events": [{at, status, source, message}, ...] }`
+
+**Guardrails:** the LLM can raise a delay flag but never clear one the system computed (overdue ETA).
+
+---
+
+## 10.5 Task prompt — Draft a discrepancy claim (P6b–c)
+
+**System prompt**
+```text
+You are the procurement agent of a retail store. Write a polite, firm claim email to a supplier about delivery discrepancies on a purchase order.
+List every discrepancy exactly as given (SKU, ordered, received, damaged, missing/over-delivered). Request a credit note for the stated amount or replacement units.
+Do not invent facts. Respond ONLY with JSON: {"subject": string, "body": string}
+```
+**User message (example)**
+```json
+{ "po_number": "PO-0003", "supplier": "PantryPlus Distributors", "credit_amount": 4.5,
+  "discrepancies": [ { "sku": "TOM-010", "name": "Canned Tomatoes 400g", "ordered": 100, "received_good": 95, "damaged": 0,
+                       "missing": 5, "unit_price": 0.9, "note": "" } ] }
+```
+**Guardrails:** the body must contain the PO number. The credit amount is computed by the system, not by the LLM.
+
+---
+
+## 10.6 Task prompt — Recommend storage locations (P7)
+
+**System prompt**
+```text
+You are a warehouse slotting agent. For each received item choose one storage location from its candidate list.
+Hard constraints: the location must be in that item's candidates (matching storage type); prefer locations with enough free capacity.
+Soft preferences: consolidate with existing stock of the same product; balance utilisation; account for earlier items in the same delivery using space.
+Respond ONLY with JSON: {"recommendations": [{"item_id": number, "location_id": number, "reason": string (max 25 words)}]}
+```
+**User message (example)**
+```json
+[ { "item_id": 12, "product_id": 10, "name": "Canned Tomatoes 400g", "storage_type": "Ambient", "quantity": 95,
+    "candidates": [ { "location_id": 6, "name": "Aisle 2 - Shelf A", "capacity": 700, "free": 550, "holds_product_qty": 140 },
+                    { "location_id": 7, "name": "Aisle 3 - Shelf B", "capacity": 700, "free": 627, "holds_product_qty": 0 } ] } ]
+```
+**Expected response**
+```json
+{ "recommendations": [ { "item_id": 12, "location_id": 6, "reason": "Consolidates with 140 units already on Aisle 2 - Shelf A; 550 units free." } ] }
+```
+**Guardrails:** a location outside the candidate list is replaced by the rules choice. At confirmation the system re-checks the zone, capacity and barcode.
+
+---
+
+## 10.7 Configuration
+| Setting | Purpose |
+|---|---|
+| `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` | Use Claude as the LLM |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` | Use OpenAI as the LLM |
+| `LLM_PROVIDER=rules` | Force the deterministic rules engine |
+| `AGENT_INTERVAL_MINUTES` | Periodic monitoring interval (default 60; 0 = off) |
+</script></section>
+<section class="deliverable" id="d10" data-file="11-in-house-system.md"><script type="text/markdown"># Deliverable 11 — Design of the In-House System (processes not handled by the LLM)
+
+Following Deliverable 10, the in-house system keeps only the responsibilities an LLM cannot or must not carry. This section scopes those responsibilities. Deliverables 12–16 design them.
+
+## 11.1 In-house responsibilities
+
+| # | Responsibility | Processes | Why not the LLM |
+|---|---|---|---|
+| IH-1 | **System of record**: products, suppliers, locations, inventory, carts, POs, events, transactions, users | All | Must be exact, persistent and transactional |
+| IH-2 | **Approval workflow**: show the draft cart, accept edits, approve or reject | P3b | Human accountability for spend |
+| IH-3 | **Purchase order creation**: split by supplier, totals, ETA | P4a | Deterministic arithmetic |
+| IH-4 | **Order state machine**: apply the agent's interpretation only if it is valid | P5 | Integrity of status and dates |
+| IH-5 | **Receiving capture**: received and damaged quantities, discrepancy arithmetic | P6a | Physical observation |
+| IH-6 | **Storage confirmation**: barcode, zone and capacity validation | P8 | Physical observation and safety |
+| IH-7 | **Inventory posting**: atomic stock update, receipt ledger, PO completion | P9 | Must be exact and auditable |
+| IH-8 | **Agent orchestration & guardrails**: triggers (sale, schedule), tool functions, validation, fallback, logging | All agentic steps | Controls the agent |
+| IH-9 | **Security**: authentication, sessions, role-based access | All | Security-critical |
+| IH-10 | **User interface**: dashboard, cart, order tracking, receiving and storage, audit | All | Human interaction |
+
+## 11.2 Architecture
+
+```mermaid
+flowchart LR
+  subgraph Client["Web browser"]
+    UI["User interface<br/>Dashboard · Inventory · Replenishment ·<br/>Order Tracking · Receiving & Storage · Activity"]
+  end
+  subgraph Server["In-house application server"]
+    API["API layer<br/>routing · authentication · role guards"]
+    BL["Business logic<br/>cart · PO · order state machine ·<br/>receiving · storage · posting"]
+    ORC["Agent orchestrator<br/>triggers · tools · guardrails · fallback · log"]
+    DAL["Data access layer"]
+    SCH["Scheduler<br/>(periodic monitoring)"]
+  end
+  DB[("Relational database")]
+  LLM["LLM service<br/>(Copilot / Claude / OpenAI)"]
+  SUP["Supplier email<br/>(simulated)"]
+  UI <--> API --> BL --> DAL --> DB
+  BL <--> ORC
+  SCH --> ORC
+  ORC <--> LLM
+  ORC --> DAL
+  BL -. "PO email / claim" .-> SUP
+```
+
+| Layer | Prototype implementation |
+|---|---|
+| User interface | `public/` — single-page web app (HTML, CSS, JavaScript) |
+| API layer | `app/server.js` — REST/JSON endpoints, bearer-token sessions, role guards |
+| Business logic | `app/services.js` |
+| Agent orchestrator | `app/agent.js` (tasks, tools, guardrails) and `app/llm.js` (LLM gateway) |
+| Data access and database | `app/db.js` — SQLite, portable to PostgreSQL |
+| Scheduler | `setInterval` in `app/server.js` (`AGENT_INTERVAL_MINUTES`) |
+
+## 11.3 Major in-house use cases (designed in Deliverables 12–16)
+- **Approve purchase request and place orders** (UC-2 + UC-3)
+- **Process supplier message** (UC-4: in-house validation of the agent output)
+- **Receive delivery** (UC-5)
+- **Confirm storage and update inventory** (UC-6 + UC-7)
+- **Autonomous monitoring orchestration** (UC-1: triggers and cart merge)
+</script></section>
+<section class="deliverable" id="d11" data-file="12-sequence-diagrams.md"><script type="text/markdown"># Deliverable 12 — Object Behavior Model: Sequence Diagrams
+
+The major in-house use case is **UC-2 + UC-3: Approve purchase request and place purchase orders**. It is the point where the AI's proposal becomes a financial commitment. Two further in-house flows are included because they carry the most validation logic. Object names match the complete class diagram (Deliverable 15).
+
+## 12.1 Major use case — Approve purchase request and place purchase orders (UC-2, UC-3)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor SM as Store Manager
+  participant UI as :ReplenishmentUI
+  participant API as :ApiServer
+  participant SVC as :InventoryService
+  participant AG as :AIAgent
+  participant LLM as :LLMGateway
+  participant DB as :Database
+  participant SUP as Supplier
+
+  SM->>UI: open Replenishment
+  UI->>API: GET /api/carts/current
+  API->>API: authenticate(token), check role = manager
+  API->>SVC: getCurrentCart()
+  SVC->>DB: select draft cart + lines
+  DB-->>SVC: cart
+  SVC-->>UI: cart (lines, reasons, AI summary, total)
+  UI-->>SM: display draft cart
+
+  loop for each edited line
+    SM->>UI: change quantity
+    UI->>API: PUT /api/carts/{id}/items/{line}
+    API->>SVC: updateCartItem(cartId, lineId, qty)
+    SVC->>SVC: validate cart is Draft, qty integer 1..100000
+    SVC->>DB: update cart_item
+  end
+
+  SM->>UI: Approve & place orders
+  UI-->>SM: confirmation dialog (n POs, total)
+  SM->>UI: confirm
+  UI->>API: POST /api/carts/{id}/approve
+  API->>SVC: approveCart(cartId, user)
+  SVC->>SVC: validate Draft and not empty
+  SVC->>SVC: group lines by supplier
+  rect rgb(235, 242, 255)
+  note over SVC,DB: single database transaction
+  loop for each supplier
+    SVC->>DB: insert purchase_order (Sent, ETA = today + lead time, total)
+    SVC->>DB: insert purchase_order_items
+    SVC->>DB: insert order_event "approved by manager"
+  end
+  SVC->>DB: update cart status = Approved
+  end
+  loop for each new PO
+    SVC->>AG: draftSupplierEmail(po)
+    AG->>LLM: completeJSON(PO-email prompt, PO facts)
+    LLM-->>AG: {subject, body}
+    AG->>AG: validate body contains PO number and every SKU (else template)
+    AG->>DB: insert agent_log
+    AG-->>SVC: email
+    SVC->>DB: save email on PO, insert event "sent to supplier"
+    SVC-)SUP: send purchase order email (simulated)
+  end
+  SVC-->>API: cart + orders
+  API-->>UI: 200 OK
+  UI-->>SM: "Approved, sent PO-0004, PO-0005, PO-0006" and open Order Tracking
+```
+
+## 12.2 Process supplier message (UC-4): in-house validation of the agent's interpretation
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant SUP as Supplier
+  actor SM as Store Manager
+  participant UI as :OrderTrackingUI
+  participant API as :ApiServer
+  participant SVC as :InventoryService
+  participant AG as :AIAgent
+  participant LLM as :LLMGateway
+  participant DB as :Database
+
+  SUP-)SM: email "PO-0002 delayed, new date in 2 days"
+  SM->>UI: paste message, click Let AI interpret
+  UI->>API: POST /api/orders/{id}/supplier-message
+  API->>SVC: processSupplierMessage(poId, text)
+  SVC->>SVC: validate text 1..4000 chars, order open
+  SVC->>AG: interpretSupplierMessage(po, text)
+  alt LLM available
+    AG->>LLM: completeJSON(interpret prompt, order + message)
+    LLM-->>AG: {status, expected_delivery, delayed, summary}
+  else LLM unavailable
+    AG->>AG: keyword and date rules
+  end
+  AG->>DB: insert agent_log
+  AG-->>SVC: interpretation
+  SVC->>SVC: status only forward, ETA valid and ≥ order date, delayed if ETA later
+  SVC->>DB: update PO status, ETA, delay_flag, ai_summary (transaction)
+  SVC->>DB: insert events (supplier message, AI interpretation)
+  SVC-->>UI: interpretation + order
+  UI-->>SM: timeline updated, Delayed badge, dashboard alert
+```
+
+## 12.3 Receive delivery, confirm storage and update inventory (UC-5 → UC-8)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor WS as Warehouse Staff
+  participant UI as :ReceivingUI
+  participant API as :ApiServer
+  participant SVC as :InventoryService
+  participant AG as :AIAgent
+  participant DB as :Database
+
+  WS->>UI: open delivery PO-0003
+  WS->>UI: enter received / damaged per line
+  UI->>API: POST /api/orders/{id}/receive
+  API->>SVC: receiveOrder(poId, lines, user)
+  SVC->>SVC: validate status Delivered, integers 0..2×ordered
+  SVC->>AG: describeDiscrepancies(lines)
+  SVC->>DB: save quantities, status Received, event (transaction)
+  opt discrepancy exists
+    SVC->>AG: draftDiscrepancyClaim(po, lines)
+    AG-->>SVC: claim email
+    SVC->>DB: save claim on PO, event
+  end
+  SVC->>AG: recommendStorage(lines)
+  AG->>DB: read location usage and holdings
+  AG-->>SVC: location + reason per line
+  SVC->>DB: save recommendations
+  SVC-->>UI: discrepancy statement, recommendations
+
+  loop each line
+    WS->>UI: scan barcode, confirm location
+    UI->>API: POST /api/orders/{id}/items/{line}/confirm-storage
+    API->>SVC: confirmStorage(poId, lineId, locationId, sku, user)
+    SVC->>SVC: SKU matches? zone matches? capacity sufficient?
+    rect rgb(235, 242, 255)
+    note over SVC,DB: single transaction
+    SVC->>DB: inventory += received qty at location
+    SVC->>DB: insert inventory_transaction (receipt)
+    SVC->>DB: mark line stored, insert event
+    end
+    SVC->>SVC: completeIfStored(poId)
+    SVC-->>UI: updated order
+  end
+  UI-->>WS: "PO-0003 completed, inventory updated"
+```
+</script></section>
+<section class="deliverable" id="d12" data-file="13-interface-design.md"><script type="text/markdown"># Deliverable 13 — Interface Design
+
+The interfaces were designed and built as a working web application (Deliverable 17) using an AI "vibe coding" tool (Claude Code). The screenshots below are from the running prototype. Two roles use the system: **Store Manager** (all screens) and **Warehouse Staff** (no Replenishment screen).
+
+**Design principles**
+- **Navigation:** a sidebar grouped by function (Overview, Procurement, Warehouse, System), with live counts (cart lines, delayed orders, deliveries waiting).
+- **Process step labels:** each screen states which process steps it supports (e.g. *Steps 6–9*).
+- **AI output is always marked:** purple "AI agent" panels, with the engine shown (LLM or rules engine), so users know what was machine-generated.
+- **Human decisions are explicit:** Approve, Reject, Cancel and Reset need a confirmation dialog.
+- **Status uses text and colour together:** never colour alone (green = OK/completed, amber = action needed, red = out of stock/delayed, purple = AI).
+
+---
+
+## 13.1 Sign-in
+![Sign-in](images/01-login.png)
+Split layout: product message on the left; sign-in and one-click demo accounts for both roles on the right.
+
+## 13.2 Dashboard (UC-10; Step 1 Monitor stock)
+![Dashboard](images/02-dashboard.png)
+- **KPI tiles:** products tracked, low stock, out of stock, open POs (delayed count), inventory value.
+- **Order pipeline:** orders at each stage.
+- **Stock cover vs. lead time chart:** bars show days of cover, ticks show supplier lead time; a ⚠ marks items that will run out before a new delivery can arrive.
+- **Needs attention:** delayed orders, deliveries at the dock, replenishment needs.
+- **Reorder recommendations table** with *Add to cart*, stock value by category, and the AI activity feed.
+
+## 13.3 Inventory
+![Inventory](images/03-inventory.png)
+- **Product table:** searchable and filterable (All / Needs reorder / Low / Out of stock), showing on hand, threshold, average demand, days of cover, on order and storage locations.
+- **"Sell" simulator:** records sales; the monitoring agent reacts.
+- **Storage location table:** capacity utilisation bars.
+
+## 13.4 Replenishment cart (UC-1, UC-2; Steps 2–3)
+![Replenishment cart](images/04-cart.png)
+- **AI recommendation panel:** shows which engine produced the cart; a badge appears when the agent created the cart automatically (low stock or scheduled check).
+- **Editable order quantities:** the difference vs. the AI suggestion is shown (e.g. "+10 vs AI"), with the agent's reason per line.
+- **Totals bar:** line items, units, number of POs, order total; Reject, Save and **Approve & place orders** with confirmation.
+
+## 13.5 Order tracking with AI-written PO email (UC-3, UC-4; Steps 4–5)
+![PO email](images/05-order-po-email.png)
+- **Filters:** Open, Delayed, Closed, All.
+- **Order detail:** key facts, progress tracker (Sent → Stored), and the **purchase order email written by the AI agent**.
+
+## 13.6 Supplier inbox: AI interprets a supplier message (UC-4)
+![Supplier message](images/06-order-supplier-message.png)
+- **Supplier inbox:** staff paste a supplier email; the agent extracts status, ETA ("in 2 days" → a date) and delay, and updates the order.
+- **Timeline:** shows the original message and the AI interpretation.
+
+## 13.7 Receiving (UC-5; Step 6)
+![Receiving](images/07-receiving.png)
+- **Work queue cards.**
+- **Line-by-line entry:** good and damaged units, with a live check (*Matches PO / Short / Over / Damaged*).
+
+## 13.8 Put-away (UC-6, UC-7; Steps 7–9)
+![Put-away](images/08-putaway.png)
+- **AI recommended location and reason per line:** the dropdown lists only locations in the correct temperature zone, with free capacity.
+- **Barcode field** with a scan button, a **Confirm** button, and a progress count ("0 / 2 stored").
+
+## 13.9 Discrepancy claim drafted by the AI (UC-8)
+![Claim](images/09-claim.png)
+After a short delivery, the agent's claim email is attached to the order, and the timeline shows the goods-in check, the claim and the storage recommendations.
+
+## 13.10 Activity & audit (UC-10)
+![Activity](images/10-activity.png)
+Tabs show the **AI agent log** (task, engine, output) and the **inventory ledger** (sales and receipts, with signed quantities, reference and user). The manager can reset the demo data here.
+</script></section>
+<section class="deliverable" id="d13" data-file="14-database-design.md"><script type="text/markdown"># Deliverable 14 — Database Design
+
+Relational design derived from the data dictionary (D6) and class diagram (D7). Notation: **PK** primary key, **FK** foreign key, **UK** unique, **NN** not null, **CK** check constraint, **DF** default. The prototype implements this schema in SQLite ([app/db.js](../app/db.js)); types map directly to PostgreSQL (`INTEGER`→`INTEGER/IDENTITY`, `REAL`→`NUMERIC(10,2)`, `TEXT` dates→`DATE/TIMESTAMPTZ`).
+
+## 14.1 Entity-relationship diagram
+
+```mermaid
+erDiagram
+  SUPPLIER ||--o{ PRODUCT : supplies
+  SUPPLIER ||--o{ PURCHASE_ORDER : receives
+  PRODUCT ||--o{ INVENTORY : "stocked as"
+  STORAGE_LOCATION ||--o{ INVENTORY : holds
+  REPLENISHMENT_CART ||--o{ CART_ITEM : contains
+  PRODUCT ||--o{ CART_ITEM : "proposed in"
+  REPLENISHMENT_CART |o--o{ PURCHASE_ORDER : "approved into"
+  PURCHASE_ORDER ||--|{ PURCHASE_ORDER_ITEM : contains
+  PRODUCT ||--o{ PURCHASE_ORDER_ITEM : "ordered as"
+  STORAGE_LOCATION |o--o{ PURCHASE_ORDER_ITEM : "recommended / stored in"
+  PURCHASE_ORDER ||--o{ ORDER_EVENT : "timeline"
+  PRODUCT ||--o{ INVENTORY_TRANSACTION : "moved by"
+  STORAGE_LOCATION |o--o{ INVENTORY_TRANSACTION : at
+  APP_USER ||--o{ SESSION : opens
+  APP_USER |o--o{ REPLENISHMENT_CART : reviews
+  APP_USER |o--o{ PURCHASE_ORDER : approves
+  APP_USER |o--o{ PURCHASE_ORDER_ITEM : "confirms storage"
+  APP_USER |o--o{ INVENTORY_TRANSACTION : performs
+
+  SUPPLIER {
+    int supplier_id PK
+  }
+  PRODUCT {
+    int product_id PK
+    int supplier_id FK
+  }
+  STORAGE_LOCATION {
+    int location_id PK
+  }
+  INVENTORY {
+    int inventory_id PK
+    int product_id FK
+    int storage_location_id FK
+  }
+  REPLENISHMENT_CART {
+    int cart_id PK
+    int reviewed_by FK
+  }
+  CART_ITEM {
+    int cart_item_id PK
+    int cart_id FK
+    int product_id FK
+  }
+  PURCHASE_ORDER {
+    int po_id PK
+    int supplier_id FK
+    int cart_id FK
+    int created_by FK
+  }
+  PURCHASE_ORDER_ITEM {
+    int item_id PK
+    int po_id FK
+    int product_id FK
+  }
+  ORDER_EVENT {
+    int event_id PK
+    int po_id FK
+  }
+  INVENTORY_TRANSACTION {
+    int txn_id PK
+    int product_id FK
+  }
+  AGENT_LOG {
+    int log_id PK
+  }
+  APP_USER {
+    int user_id PK
+  }
+  SESSION {
+    text token PK
+    int user_id FK
+  }
+```
+
+## 14.2 Tables
+
+### SUPPLIER
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| supplier_id | INTEGER | **PK** | auto-increment |
+| name | TEXT | UK | NN |
+| contact_info | TEXT | | |
+| lead_time | INTEGER | | NN, DF 3, CK `lead_time >= 0` |
+| rating | REAL | | CK `rating BETWEEN 0 AND 5` |
+
+### PRODUCT
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| product_id | INTEGER | **PK** | auto-increment |
+| sku | TEXT | UK | NN (barcode value) |
+| name | TEXT | | NN |
+| category | TEXT | | NN |
+| unit | TEXT | | NN |
+| unit_price | REAL | | NN, CK `unit_price >= 0` |
+| reorder_threshold | INTEGER | | NN, DF 0, CK `>= 0` |
+| storage_type | TEXT | | NN (Chilled/Frozen/Dry/Ambient) |
+| supplier_id | INTEGER | **FK** → SUPPLIER(supplier_id) | NN |
+
+### STORAGE_LOCATION
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| location_id | INTEGER | **PK** | auto-increment |
+| name | TEXT | UK | NN |
+| capacity | INTEGER | | NN, CK `capacity > 0` |
+| location_type | TEXT | | NN (same domain as product.storage_type) |
+
+### INVENTORY
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| inventory_id | INTEGER | **PK** | auto-increment |
+| product_id | INTEGER | **FK** → PRODUCT | NN |
+| quantity_on_hand | INTEGER | | NN, DF 0, CK `>= 0` |
+| storage_location_id | INTEGER | **FK** → STORAGE_LOCATION | NN |
+| last_updated | TEXT (timestamp) | | NN |
+| | | UK (product_id, storage_location_id) | one row per product per location |
+
+### REPLENISHMENT_CART
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| cart_id | INTEGER | **PK** | auto-increment |
+| status | TEXT | | NN, CK `IN ('Draft','Approved','Rejected','Superseded')` |
+| summary | TEXT | | AI summary |
+| ai_mode | TEXT | | NN (engine that produced the cart) |
+| trigger_source | TEXT | | NN, DF 'manual', CK `IN ('manual','low_stock','scheduled')` |
+| created_at | TEXT (timestamp) | | NN |
+| reviewed_by | INTEGER | **FK** → APP_USER | null until approved/rejected |
+| reviewed_at | TEXT (timestamp) | | |
+
+### CART_ITEM
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| cart_item_id | INTEGER | **PK** | auto-increment |
+| cart_id | INTEGER | **FK** → REPLENISHMENT_CART | NN, ON DELETE CASCADE |
+| product_id | INTEGER | **FK** → PRODUCT | NN |
+| recommended_qty | INTEGER | | NN, DF 0 |
+| quantity | INTEGER | | NN, CK `quantity > 0` |
+| unit_price | REAL | | NN (price snapshot) |
+| reason | TEXT | | AI reason |
+| | | UK (cart_id, product_id) | a product appears once per cart |
+
+### PURCHASE_ORDER
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| po_id | INTEGER | **PK** | auto-increment; shown as PO-0001 |
+| supplier_id | INTEGER | **FK** → SUPPLIER | NN |
+| cart_id | INTEGER | **FK** → REPLENISHMENT_CART | nullable |
+| order_date | TEXT (date) | | NN |
+| expected_delivery | TEXT (date) | | NN; application rule ≥ order_date |
+| status | TEXT | | NN, CK `IN ('Sent','Confirmed','In Transit','Delivered','Received','Completed','Cancelled')` |
+| total_amount | REAL | | NN, DF 0 |
+| delay_flag | INTEGER | | NN, DF 0 (0/1) |
+| ai_summary | TEXT | | |
+| po_email_subject, po_email_body | TEXT | | AI-written PO email |
+| claim_subject, claim_body | TEXT | | AI-written discrepancy claim |
+| created_by | INTEGER | **FK** → APP_USER | approving manager |
+
+### PURCHASE_ORDER_ITEM
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| item_id | INTEGER | **PK** | auto-increment |
+| po_id | INTEGER | **FK** → PURCHASE_ORDER | NN, ON DELETE CASCADE |
+| product_id | INTEGER | **FK** → PRODUCT | NN |
+| quantity_ordered | INTEGER | | NN, CK `> 0` |
+| unit_price | REAL | | NN |
+| quantity_received | INTEGER | | CK `>= 0`; null until received |
+| quantity_damaged | INTEGER | | NN, DF 0, CK `>= 0` |
+| receive_note | TEXT | | |
+| recommended_location_id | INTEGER | **FK** → STORAGE_LOCATION | AI recommendation |
+| recommendation_reason | TEXT | | |
+| storage_location_id | INTEGER | **FK** → STORAGE_LOCATION | confirmed location |
+| storage_confirmed | INTEGER | | NN, DF 0 (0/1) |
+| confirmed_by | INTEGER | **FK** → APP_USER | |
+| confirmed_at | TEXT (timestamp) | | |
+
+### ORDER_EVENT
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| event_id | INTEGER | **PK** | auto-increment |
+| po_id | INTEGER | **FK** → PURCHASE_ORDER | NN, ON DELETE CASCADE |
+| status | TEXT | | NN |
+| message | TEXT | | NN |
+| source | TEXT | | NN, CK `IN ('system','supplier','agent','user')` |
+| created_at | TEXT (timestamp) | | NN |
+
+### INVENTORY_TRANSACTION
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| txn_id | INTEGER | **PK** | auto-increment |
+| product_id | INTEGER | **FK** → PRODUCT | NN |
+| location_id | INTEGER | **FK** → STORAGE_LOCATION | |
+| txn_type | TEXT | | NN, CK `IN ('sale','receipt','adjustment')` |
+| quantity | INTEGER | | NN (negative = sale) |
+| reference | TEXT | | PO number / "POS daily sales" |
+| user_id | INTEGER | **FK** → APP_USER | |
+| created_at | TEXT (timestamp) | | NN; **index** (product_id, txn_type, created_at) |
+
+### AGENT_LOG
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| log_id | INTEGER | **PK** | auto-increment |
+| task | TEXT | | NN |
+| mode | TEXT | | NN |
+| summary | TEXT | | NN |
+| created_at | TEXT (timestamp) | | NN |
+
+### APP_USER
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| user_id | INTEGER | **PK** | auto-increment |
+| username | TEXT | UK | NN |
+| full_name | TEXT | | NN |
+| role | TEXT | | NN, CK `IN ('manager','staff')` |
+| password_hash | TEXT | | NN (scrypt) |
+| salt | TEXT | | NN |
+
+### SESSION
+| Attribute | Type | Key | Constraints |
+|---|---|---|---|
+| token | TEXT | **PK** | random 48-hex |
+| user_id | INTEGER | **FK** → APP_USER | NN, ON DELETE CASCADE |
+| created_at | TEXT (timestamp) | | NN |
+
+## 14.3 Business-rule constraints enforced by the application
+| Rule | Enforced in |
+|---|---|
+| Only one Draft cart at a time (older drafts become Superseded) | `generateCart` |
+| PO status moves only forward along Sent → Confirmed → In Transit → Delivered → Received → Completed | `processSupplierMessage`, `receiveOrder`, `completeIfStored` |
+| Storage location type must equal product storage type; quantity ≤ free capacity | `confirmStorage` |
+| Scanned SKU must equal product SKU | `confirmStorage` |
+| Stock and receipt transaction written atomically | DB transaction in `confirmStorage` |
+
+## 14.4 Normalization
+All tables are in **3NF**: every non-key attribute depends on the key, the whole key and nothing but the key. Derived values (on hand totals, days of cover, delay status, free capacity) are computed at query time, not stored. Prices on CART_ITEM and PURCHASE_ORDER_ITEM, and PURCHASE_ORDER.total_amount, are deliberate **historical snapshots**.
+</script></section>
+<section class="deliverable" id="d14" data-file="15-complete-class-diagram.md"><script type="text/markdown"># Deliverable 15 — Complete Class Diagram (attributes and methods)
+
+This diagram refines the data-model class diagram (D7). It adds:
+- **Methods** taken from the sequence diagrams (D12) and use cases.
+- **Control classes:** InventoryService, AIAgent, LLMGateway.
+- **Boundary classes:** ApiServer and the UI screens.
+- **Data access:** Database.
+
+Visibility: `+` public, `-` private. Derived attributes appear as query methods.
+
+## 15.1 Entity classes
+
+```mermaid
+classDiagram
+  direction LR
+  class Supplier {
+    +supplierId : int
+    +name : string
+    +contactInfo : string
+    +leadTimeDays : int
+    +rating : decimal
+    +expectedDeliveryFrom(orderDate) date
+  }
+  class Product {
+    +productId : int
+    +sku : string
+    +name : string
+    +category : Category
+    +unitOfMeasure : string
+    +unitPrice : decimal
+    +reorderThreshold : int
+    +storageType : StorageType
+    +onHand() int
+    +onOrder() int
+    +averageDailyDemand(days) decimal
+    +daysOfCover() decimal
+    +reorderPoint() int
+    +targetLevel() int
+    +recommendedQuantity() int
+    +stockStatus() StockStatus
+  }
+  class StorageLocation {
+    +locationId : int
+    +name : string
+    +capacityUnits : int
+    +locationType : StorageType
+    +usedUnits() int
+    +freeCapacity() int
+    +accepts(product, qty) bool
+  }
+  class InventoryRecord {
+    +inventoryId : int
+    +quantityOnHand : int
+    +lastUpdated : datetime
+    +add(qty)
+    +remove(qty)
+  }
+  class ReplenishmentCart {
+    +cartId : int
+    +status : CartStatus
+    +aiSummary : string
+    +aiMode : string
+    +triggerSource : TriggerSource
+    +createdAt : datetime
+    +reviewedAt : datetime
+    +addLine(product, qty, reason)
+    +updateLine(lineId, qty)
+    +removeLine(lineId)
+    +total() decimal
+    +linesBySupplier() Map
+    +approve(user)
+    +reject(user)
+    +supersede()
+  }
+  class CartLine {
+    +cartLineId : int
+    +recommendedQuantity : int
+    +orderQuantity : int
+    +unitPrice : decimal
+    +reason : string
+    +subtotal() decimal
+  }
+  class PurchaseOrder {
+    +poId : int
+    +orderDate : date
+    +expectedDelivery : date
+    +status : POStatus
+    +totalAmount : decimal
+    +delayFlag : bool
+    +aiSummary : string
+    +poEmailSubject : string
+    +poEmailBody : string
+    +claimSubject : string
+    +claimBody : string
+    +poNumber() string
+    +isDelayed() bool
+    +advanceTo(status) bool
+    +reschedule(newDate)
+    +cancel(user)
+    +markReceived()
+    +completeIfStored()
+    +addEvent(status, message, source)
+  }
+  class POLine {
+    +poLineId : int
+    +quantityOrdered : int
+    +unitPrice : decimal
+    +quantityReceived : int
+    +quantityDamaged : int
+    +receivingNote : string
+    +recommendationReason : string
+    +storageConfirmed : bool
+    +confirmedAt : datetime
+    +missingQuantity() int
+    +overQuantity() int
+    +recordReceipt(received, damaged, note)
+    +confirmStorage(location, user)
+  }
+  class OrderEvent {
+    +eventId : int
+    +status : POStatus
+    +message : string
+    +source : EventSource
+    +timestamp : datetime
+  }
+  class InventoryTransaction {
+    +transactionId : int
+    +type : TransactionType
+    +signedQuantity : int
+    +reference : string
+    +timestamp : datetime
+  }
+  class AgentLogEntry {
+    +logId : int
+    +task : AgentTask
+    +aiMode : string
+    +outputSummary : string
+    +timestamp : datetime
+  }
+  class User {
+    +userId : int
+    +username : string
+    +fullName : string
+    +role : Role
+    -passwordHash : string
+    -passwordSalt : string
+    +verifyPassword(pw) bool
+    +canApprove() bool
+  }
+  class Session {
+    +token : string
+    +createdAt : datetime
+    +isValid() bool
+  }
+
+  Supplier "1" -- "0..*" Product
+  Product "1" -- "0..*" InventoryRecord
+  StorageLocation "1" -- "0..*" InventoryRecord
+  ReplenishmentCart "1" *-- "0..*" CartLine
+  CartLine "0..*" --> "1" Product
+  ReplenishmentCart "0..1" -- "0..*" PurchaseOrder
+  Supplier "1" -- "0..*" PurchaseOrder
+  PurchaseOrder "1" *-- "1..*" POLine
+  POLine "0..*" --> "1" Product
+  POLine "0..*" --> "0..1" StorageLocation : recommended / stored in
+  PurchaseOrder "1" *-- "0..*" OrderEvent
+  Product "1" -- "0..*" InventoryTransaction
+  User "1" -- "0..*" PurchaseOrder : approves
+  User "1" -- "0..*" Session
+```
+
+## 15.2 Control, boundary and data-access classes
+
+```mermaid
+classDiagram
+  direction TB
+  class ReplenishmentUI {
+    <<boundary>>
+    +showCart(cart)
+    +onQuantityChange(lineId, qty)
+    +onApprove()
+    +onReject()
+  }
+  class OrderTrackingUI {
+    <<boundary>>
+    +showOrder(order)
+    +onInterpretMessage(text)
+    +onSummarize()
+    +onCancel()
+  }
+  class ReceivingUI {
+    <<boundary>>
+    +showQueue(orders)
+    +onConfirmReceipt(lines)
+    +onScan(lineId, sku)
+    +onConfirmStorage(lineId, locationId)
+  }
+  class ApiServer {
+    <<boundary>>
+    -routes : Route[]
+    +route(method, pattern, roles, handler)
+    +authenticate(request) User
+    +authorize(user, roles)
+    +login(username, password) Session
+    +logout(token)
+  }
+  class InventoryService {
+    <<control>>
+    +getDashboard() Dashboard
+    +listProducts() StockMetric[]
+    +recordSale(productId, qty, user) SaleResult
+    +autoMonitor(trigger) MonitorResult
+    +generateCart(trigger) ReplenishmentCart
+    +getCurrentCart() ReplenishmentCart
+    +addCartItem(productId, qty) ReplenishmentCart
+    +updateCartItem(cartId, lineId, qty) ReplenishmentCart
+    +removeCartItem(cartId, lineId) ReplenishmentCart
+    +approveCart(cartId, user) PurchaseOrder[]
+    +rejectCart(cartId, user) ReplenishmentCart
+    +listOrders() PurchaseOrder[]
+    +getOrder(poId) PurchaseOrder
+    +processSupplierMessage(poId, text) Interpretation
+    +simulateSupplierUpdate(poId, forceDelay) PurchaseOrder
+    +summarizeOrder(poId) OrderSummary
+    +cancelOrder(poId, user) PurchaseOrder
+    +receiveOrder(poId, lines, user) ReceiveResult
+    +recommendStorageForOrder(poId) PurchaseOrder
+    +confirmStorage(poId, lineId, locationId, sku, user) PurchaseOrder
+    -completeIfStored(poId)
+    -addEvent(poId, status, message, source)
+  }
+  class AIAgent {
+    <<control>>
+    +policy : ReorderPolicy
+    +computeStockMetrics() StockMetric[]
+    +generateReplenishmentCart() CartDraft
+    +draftSupplierEmail(po) Email
+    +interpretSupplierMessage(po, text) Interpretation
+    +summarizeOrder(order, events) OrderSummary
+    +describeDiscrepancies(lines) string
+    +draftDiscrepancyClaim(po, lines) Email
+    +recommendStorage(items) StorageRecommendation[]
+    +locationUsage() LocationUsage[]
+    -validateCartItems(items, candidates) CartLine[]
+    -ruleInterpret(po, text) Interpretation
+    -ruleReason(metric) string
+    -log(task, mode, summary)
+  }
+  class LLMGateway {
+    <<control>>
+    +provider() Provider
+    +modeLabel() string
+    +completeJSON(system, user, maxTokens) object
+    -parseJSON(text) object
+  }
+  class Scheduler {
+    <<control>>
+    +intervalMinutes : int
+    +start()
+  }
+  class Database {
+    <<data access>>
+    +all(sql, params) Row[]
+    +one(sql, params) Row
+    +run(sql, params) Result
+    +transaction(fn)
+    +initDatabase(reset)
+  }
+
+  ReplenishmentUI ..> ApiServer
+  OrderTrackingUI ..> ApiServer
+  ReceivingUI ..> ApiServer
+  ApiServer --> InventoryService
+  Scheduler --> InventoryService : autoMonitor("scheduled")
+  InventoryService --> AIAgent
+  InventoryService --> Database
+  AIAgent --> LLMGateway
+  AIAgent --> Database : tools (read)
+```
+
+## 15.3 Traceability of key methods
+| Method | Sequence diagram (D12) | Use case (D5) | Contract (D16) |
+|---|---|---|---|
+| `InventoryService.autoMonitor` | — (trigger) | UC-1 | Contract 1 |
+| `InventoryService.approveCart` | 12.1 | UC-2, UC-3 | Contract 2 |
+| `InventoryService.processSupplierMessage` | 12.2 | UC-4 | Contract 3 |
+| `InventoryService.receiveOrder` | 12.3 | UC-5, UC-8 | Contract 4 |
+| `InventoryService.confirmStorage` | 12.3 | UC-6, UC-7 | Contract 5 |
+</script></section>
+<section class="deliverable" id="d15" data-file="16-method-contracts.md"><script type="text/markdown"># Deliverable 16 — Software Design: Method Contracts and Algorithms (Structured English)
+
+We document the **five most complex methods** of the in-house system. Each one coordinates the AI agent, validates its output, and changes several tables atomically. Each contract uses the standard format, followed by its algorithm in Structured English. The prototype implements them in [app/services.js](../app/services.js).
+
+---
+
+## Contract 1 — autoMonitor
+
+| Field | Description |
+|---|---|
+| **Method name** | autoMonitor |
+| **Class name** | InventoryService |
+| **ID** | M-01 |
+| **Clients (consumers)** | Scheduler (periodic), `recordSale` (low-stock event) |
+| **Associated use cases** | UC-1 Monitor stock and generate replenishment cart |
+| **Description of responsibilities** | Autonomously detect products that need replenishment and make sure each one is in a draft purchase request. Create a new AI-drafted cart if none exists; otherwise add only the newly needed products, without overwriting the manager's edits. |
+| **Arguments received** | trigger : TriggerSource ("low_stock" or "scheduled") |
+| **Type of value returned** | MonitorResult {action, cartId, products[]} or null |
+| **Pre-conditions** | Products, suppliers and inventory records exist; trigger is "low_stock" or "scheduled" |
+| **Post-conditions** | Every product with recommendedQuantity > 0 is a line of exactly one Draft cart. The cart's triggerSource records why it was created. An agent-log entry exists. |
+
+**Algorithm (Structured English)**
+```text
+BEGIN autoMonitor(trigger)
+  metrics = AIAgent.computeStockMetrics()
+  draft = the most recent cart WHERE status = "Draft" (may be none)
+  IF draft exists THEN
+     draftProducts = product IDs of draft's lines
+  ELSE
+     draftProducts = empty set
+  ENDIF
+  missing = metrics WHERE recommendedQuantity > 0 AND productId NOT IN draftProducts
+  IF missing is empty THEN
+     IF trigger = "scheduled" THEN write agent log "Scheduled check: no new replenishment needed" ENDIF
+     RETURN null
+  ENDIF
+  IF draft does not exist THEN
+     cart = generateCart(trigger)          -- AI agent drafts quantities, reasons and summary
+     RETURN {action "created_cart", cart.cartId, product names of cart lines}
+  ELSE
+     BEGIN TRANSACTION
+        FOR EACH product IN missing
+           INSERT cart line (draft, product, quantity = recommendedQuantity,
+                             reason = "Auto-added by monitoring agent: " + rule reason)
+        ENDFOR
+     COMMIT
+     write agent log "added <products> to draft cart"
+     RETURN {action "added_to_cart", draft.cartId, product names of missing}
+  ENDIF
+END
+```
+
+---
+
+## Contract 2 — approveCart
+
+| Field | Description |
+|---|---|
+| **Method name** | approveCart |
+| **Class name** | InventoryService |
+| **ID** | M-02 |
+| **Clients (consumers)** | ApiServer (`POST /api/carts/{id}/approve`) ← ReplenishmentUI |
+| **Associated use cases** | UC-2 Review and approve purchase request; UC-3 Place purchase order |
+| **Description of responsibilities** | Turn an approved purchase request into one purchase order per supplier. Have the AI agent write each PO email, validate it, and send it. |
+| **Arguments received** | cartId : int; user : User |
+| **Type of value returned** | {cart : ReplenishmentCart, orders : PurchaseOrder[]} |
+| **Pre-conditions** | user.role = "manager"; the cart exists; cart.status = "Draft"; the cart has ≥ 1 line |
+| **Post-conditions** | For each distinct supplier in the cart there is one PurchaseOrder with status "Sent", expectedDelivery = today + supplier.leadTimeDays, POLines copied from the cart, and totalAmount = Σ qty × price. Each PO has a stored email that contains its PO number and every SKU. cart.status = "Approved" with reviewer and time. Either all POs are created or none (atomic). |
+
+**Algorithm (Structured English)**
+```text
+BEGIN approveCart(cartId, user)
+  IF user.role ≠ "manager" THEN RAISE Forbidden ENDIF
+  READ cart WITH lines
+  IF cart not found THEN RAISE NotFound ENDIF
+  IF cart.status ≠ "Draft" THEN RAISE Conflict "cart can no longer be edited" ENDIF
+  IF cart has no lines THEN RAISE BadRequest "cannot approve an empty cart" ENDIF
+  groups = cart lines GROUPED BY supplier
+  BEGIN TRANSACTION
+     FOR EACH (supplier, lines) IN groups
+        total = Σ line.quantity × line.unitPrice
+        INSERT purchase order (supplier, cart, orderDate = today,
+               expectedDelivery = today + supplier.leadTimeDays, status = "Sent", total, createdBy = user)
+        FOR EACH line IN lines
+           INSERT PO line (product, quantityOrdered = line.quantity, unitPrice = line.unitPrice)
+        ENDFOR
+        INSERT order event ("Sent", "approved by <user>", source "system")
+     ENDFOR
+     UPDATE cart SET status = "Approved", reviewedBy = user, reviewedAt = now
+  COMMIT        -- on any failure ROLLBACK: no partial orders
+  FOR EACH new purchase order po
+     email = AIAgent.draftSupplierEmail(po)
+        -- agent: LLM writes {subject, body}; IF body lacks po number or any SKU, or the LLM fails,
+        --        THEN use the standard template
+     UPDATE po SET poEmailSubject, poEmailBody = email
+     INSERT order event ("Sent", "AI agent wrote and sent the PO email", source "agent")
+     SEND email to supplier (simulated)
+  ENDFOR
+  RETURN cart, purchase orders
+END
+```
+
+---
+
+## Contract 3 — processSupplierMessage
+
+| Field | Description |
+|---|---|
+| **Method name** | processSupplierMessage |
+| **Class name** | InventoryService |
+| **ID** | M-03 |
+| **Clients (consumers)** | ApiServer (`POST /api/orders/{id}/supplier-message`) ← OrderTrackingUI; `simulateSupplierUpdate` |
+| **Associated use cases** | UC-4 Track order / process supplier message |
+| **Description of responsibilities** | Have the AI agent interpret a free-text supplier message. Validate the interpretation and apply it to the order (status, ETA, delay flag, summary). Record the message and interpretation in the order timeline. |
+| **Arguments received** | poId : int; message : string |
+| **Type of value returned** | {interpretation : Interpretation, order : PurchaseOrder} |
+| **Pre-conditions** | 1 ≤ length(message) ≤ 4000; the PO exists; PO.status ∈ {Sent, Confirmed, In Transit} |
+| **Post-conditions** | PO.status = interpreted status only if it is later in the flow, otherwise unchanged. PO.expectedDelivery = interpreted date only if it is a valid date ≥ orderDate. PO.delayFlag = 1 if a delay was reported, the ETA moved later, or the order was already delayed (and the order is not Delivered). Two order events (supplier message, AI interpretation) and an agent-log entry exist. |
+
+**Algorithm (Structured English)**
+```text
+BEGIN processSupplierMessage(poId, message)
+  text = TRIM(message)
+  IF text is empty THEN RAISE BadRequest "paste the supplier message first" ENDIF
+  IF LENGTH(text) > 4000 THEN RAISE BadRequest "message is too long" ENDIF
+  READ po; IF not found THEN RAISE NotFound ENDIF
+  IF po.status NOT IN ("Sent", "Confirmed", "In Transit") THEN RAISE Conflict ENDIF
+
+  r = AIAgent.interpretSupplierMessage(po, text)
+      -- agent: LLM returns {status, expected_delivery, delayed, summary};
+      -- IF LLM unavailable THEN keyword rules (confirm / dispatch / delivered / delay words)
+      --    and date rules (YYYY-MM-DD, "Oct 30", "in N days", "tomorrow")
+
+  flow = ["Sent", "Confirmed", "In Transit", "Delivered"]
+  IF r.status is given AND position of r.status in flow > position of po.status in flow THEN
+     newStatus = r.status
+  ELSE
+     newStatus = po.status
+  ENDIF
+  IF r.expected_delivery is a valid date AND r.expected_delivery ≥ po.orderDate THEN
+     newEta = r.expected_delivery
+  ELSE
+     newEta = po.expectedDelivery
+  ENDIF
+  IF newStatus ≠ "Delivered" AND (r.delayed OR newEta > po.expectedDelivery OR po.delayFlag = 1) THEN
+     delayed = true
+  ELSE
+     delayed = false
+  ENDIF
+
+  BEGIN TRANSACTION
+     UPDATE po SET status = newStatus, expectedDelivery = newEta, delayFlag = delayed, aiSummary = r.summary
+     INSERT order event (newStatus, "Supplier message: <text>", source "supplier")
+     INSERT order event (newStatus, "AI agent read the message: <r.summary> [status/ETA changes]", source "agent")
+  COMMIT
+  RETURN r with applied status, ETA and delayed; updated po
+END
+```
+
+---
+
+## Contract 4 — receiveOrder
+
+| Field | Description |
+|---|---|
+| **Method name** | receiveOrder |
+| **Class name** | InventoryService |
+| **ID** | M-04 |
+| **Clients (consumers)** | ApiServer (`POST /api/orders/{id}/receive`) ← ReceivingUI |
+| **Associated use cases** | UC-5 Receive delivery; UC-8 Draft discrepancy claim (extend); starts UC-6 |
+| **Description of responsibilities** | Record what was physically received for each PO line and state any discrepancies. Have the agent draft a supplier claim when needed, then obtain AI storage recommendations. |
+| **Arguments received** | poId : int; lines : list of {lineId, quantityReceived, quantityDamaged, note}; user : User |
+| **Type of value returned** | {discrepancy : string, order : PurchaseOrder} |
+| **Pre-conditions** | PO exists; PO.status = "Delivered"; an input line is supplied for every PO line |
+| **Post-conditions** | Every PO line has quantityReceived and quantityDamaged (integers, 0 ≤ value ≤ 2 × ordered) and a note. PO.status = "Received". A discrepancy event exists. If any line is short, damaged or over-delivered, PO.claimSubject and claimBody are stored. Every line with quantityReceived > 0 has a recommended location and reason. Lines with 0 received are marked stored. |
+
+**Algorithm (Structured English)**
+```text
+BEGIN receiveOrder(poId, lines, user)
+  READ po WITH lines; IF not found THEN RAISE NotFound ENDIF
+  IF po.status ≠ "Delivered" THEN RAISE Conflict "only delivered orders can be received" ENDIF
+  FOR EACH poLine IN po.lines
+     input = the line in lines WITH lineId = poLine.lineId
+     IF input not found THEN RAISE BadRequest "missing received quantity for <product>" ENDIF
+     IF input.quantityReceived is not an integer in [0, 2 × poLine.quantityOrdered] THEN RAISE BadRequest ENDIF
+     IF input.quantityDamaged is not an integer in [0, 2 × poLine.quantityOrdered] THEN RAISE BadRequest ENDIF
+     missing = poLine.quantityOrdered − input.quantityReceived − input.quantityDamaged
+  ENDFOR
+  discrepancy = AIAgent.describeDiscrepancies(checked lines)
+     -- "All items received in full" OR "Discrepancies found — <product>: n damaged, m missing / over-delivered"
+  BEGIN TRANSACTION
+     FOR EACH checked line UPDATE PO line SET quantityReceived, quantityDamaged, receivingNote
+     UPDATE po SET status = "Received"
+     INSERT order event ("Received", "Goods-in check by <user>. <discrepancy>", source "user")
+  COMMIT
+  claim = AIAgent.draftDiscrepancyClaim(po, checked lines)
+     -- null when there is no discrepancy; credit = Σ (missing + damaged) × unit price
+  IF claim is not null THEN
+     UPDATE po SET claimSubject, claimBody = claim
+     INSERT order event ("Received", "AI agent drafted a discrepancy claim", source "agent")
+  ENDIF
+  CALL recommendStorageForOrder(poId)
+     -- AIAgent.recommendStorage for lines with quantityReceived > 0;
+     -- lines with 0 received are marked stored
+  RETURN discrepancy, updated po
+END
+```
+
+---
+
+## Contract 5 — confirmStorage
+
+| Field | Description |
+|---|---|
+| **Method name** | confirmStorage |
+| **Class name** | InventoryService |
+| **ID** | M-05 |
+| **Clients (consumers)** | ApiServer (`POST /api/orders/{id}/items/{line}/confirm-storage`) ← ReceivingUI |
+| **Associated use cases** | UC-6 Assign and confirm storage; UC-7 Update inventory |
+| **Description of responsibilities** | Validate the physical put-away (barcode, temperature zone, capacity) and post the received stock to inventory atomically. Complete the PO when all lines are stored. |
+| **Arguments received** | poId : int; lineId : int; locationId : int; scannedSku : string; user : User |
+| **Type of value returned** | PurchaseOrder (updated) |
+| **Pre-conditions** | PO.status = "Received"; the line belongs to the PO and is not yet stored; UPPER(TRIM(scannedSku)) = line.product.sku; location exists; location.locationType = product.storageType; line.quantityReceived ≤ location.freeCapacity() |
+| **Post-conditions** | inventory(product, location).quantityOnHand increased by line.quantityReceived (record created if absent). One InventoryTransaction of type "receipt" with reference = PO number exists. line.storageConfirmed = true, with location, user and time. An order event exists. If no unstored lines remain, PO.status = "Completed" with a completion event. |
+
+**Algorithm (Structured English)**
+```text
+BEGIN confirmStorage(poId, lineId, locationId, scannedSku, user)
+  READ po WITH lines
+  IF po.status ≠ "Received" THEN RAISE Conflict "order is not awaiting storage" ENDIF
+  line = po.lines WHERE lineId = lineId
+  IF line not found THEN RAISE NotFound ENDIF
+  IF line.storageConfirmed THEN RAISE Conflict "already confirmed" ENDIF
+  IF UPPER(TRIM(scannedSku)) ≠ line.sku THEN RAISE BadRequest "barcode does not match <product>" ENDIF
+  location = location usage WHERE locationId = locationId
+  IF location not found THEN RAISE BadRequest "choose a valid storage location" ENDIF
+  IF location.locationType ≠ line.storageType THEN
+     RAISE BadRequest "<product> requires <type> storage"
+  ENDIF
+  IF line.quantityReceived > location.freeCapacity THEN
+     RAISE Conflict "<location> only has <free> units free"
+  ENDIF
+  BEGIN TRANSACTION
+     IF an inventory record exists FOR (line.product, location) THEN
+        ADD line.quantityReceived TO its quantityOnHand; SET lastUpdated = now
+     ELSE
+        INSERT inventory record (line.product, location, line.quantityReceived, now)
+     ENDIF
+     INSERT inventory transaction ("receipt", +line.quantityReceived, location, reference = po number, user)
+     UPDATE line SET storageLocation = location, storageConfirmed = true, confirmedBy = user, confirmedAt = now
+     INSERT order event ("Received", "<qty> × <product> stored in <location> (barcode scanned by <user>)", "user")
+  COMMIT
+  CALL completeIfStored(poId):
+     IF no line of po has storageConfirmed = false AND po.status = "Received" THEN
+        UPDATE po SET status = "Completed"
+        INSERT order event ("Completed", "All items stored. Inventory updated.", "system")
+     ENDIF
+  RETURN updated po
+END
+```
+</script></section>
+<h1 class="phase">Phase III — Build & Deliver</h1><section class="deliverable" id="d16" data-file="17-implementation.md"><script type="text/markdown"># Deliverable 17 — Implementation (Vibe Coding)
+
+## 17.1 What was implemented
+We implemented a **working prototype of the complete process** (all nine process steps and all six agentic tasks), not just a part. We built it with **Claude Code**, an AI coding agent, using vibe coding: the team described the system in natural language, reviewed the generated code and running app, and iterated with further prompts.
+
+**Vibe-coding prompts used (in order)**
+1. *"[One-page project overview diagram attached] I want to build this completely."* This prompt produced the architecture, database, API, AI agent, web UI, end-to-end test and first documentation.
+2. *"Can you run the code?"* The tool started the server, verified it and opened the browser.
+3. *"It's very basic visually. I need it in a professional way."* This produced the redesigned UI: sidebar, KPI cards, charts, stepper, dialogs.
+4. *"Can you explain what it is doing where AI agents play a role?"*
+5. *"[Project requirements pasted] These are our project requirements, so build according to this."* This added autonomous monitoring, PO emails, supplier-message interpretation, discrepancy claims and the scheduler, and realigned the deliverables.
+
+## 17.2 Technology
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js 22.13+ (no external packages) |
+| Database | SQLite via built-in `node:sqlite` (schema portable to PostgreSQL) |
+| API server | Node `http` module: REST/JSON, bearer-token sessions, role guards |
+| AI agent | `app/agent.js`: tools, prompts, guardrails, rules-engine fallback |
+| LLM gateway | `app/llm.js`: Anthropic Claude or OpenAI over HTTPS (Microsoft Copilot can be used the same way through Copilot Studio) |
+| UI | Vanilla HTML/CSS/JavaScript single-page app (`public/`) |
+| Tests | `scripts/smoke-test.js`: end-to-end API test of the whole process |
+
+## 17.3 Feature coverage
+| Process / agent task | Implemented | Where |
+|---|---|---|
+| P1 Monitor stock: after each sale and periodically (scheduler) | ✅ | Inventory "Sell", `AGENT_INTERVAL_MINUTES`, `autoMonitor` |
+| P2–P3a AI drafts cart with reasons | ✅ | Dashboard → Run AI analysis / automatic |
+| P3b Manager reviews, edits, approves / rejects | ✅ | Replenishment |
+| P4 PO per supplier + AI-written PO email | ✅ | Order Tracking |
+| P5 AI reads supplier messages, updates status/ETA, flags delays; AI summary | ✅ | Order Tracking → Supplier inbox |
+| P6 Receiving with live discrepancy check + AI claim | ✅ | Receiving & Storage |
+| P7 AI storage recommendation | ✅ | Receiving & Storage |
+| P8 Barcode-confirmed put-away with zone/capacity checks | ✅ | Receiving & Storage |
+| P9 Atomic inventory update, PO completion, dashboard | ✅ | Dashboard, Activity |
+| Security (login, roles), audit trail, LLM fallback | ✅ | Sign-in, Activity |
+
+## 17.4 How to run
+```bash
+npm start            # http://localhost:3000
+npm test             # end-to-end test of the whole process
+npm run reset        # restore demo data
+```
+Demo accounts: **manager / manager123** (Store Manager) and **staff / staff123** (Warehouse Staff).
+To use a real LLM, put `ANTHROPIC_API_KEY=…` (or `OPENAI_API_KEY=…`) in a `.env` file. Without a key, the agent runs on its built-in rules engine and the sidebar shows which engine is active.
+
+## 17.5 Test evidence
+```
+✔ Authentication
+✔ 1. Monitor stock — 5 low, 2 out of stock
+✔ 2. Generate cart — 6 items, total $1480.5
+✔ 3. Review & edit quantities (with validation)
+✔ 4. Approve & place orders — PO-0004, PO-0005, PO-0006
+✔ 5. Track order — PO emails drafted, supplier emails interpreted, delay flagged, delivered
+✔ 6. Receive items — "Discrepancies found — Whole Milk 1L: 2 damaged, 3 missing."
+✔ 7. Assign storage — AI recommended a location for every item
+✔ 8. Confirm storage — barcode checked, order completed
+✔ 9. Update inventory — on hand 20 → 100, receipt transactions logged
+✔ Autonomous monitoring — sale dropped flour to 10, agent created cart
+All smoke tests passed.
+```
+Negative cases are also tested:
+- Unauthenticated request (401).
+- Wrong password (401).
+- Staff attempting a manager action (403).
+- Invalid quantity (400).
+- Editing an approved cart (409).
+- Empty supplier message (400).
+- Wrong barcode (400).
+
+## 17.6 Limitations of the prototype
+- Supplier email is simulated. Messages are pasted into the app or generated by "Simulate supplier email".
+- Barcode scanning is simulated by typing the SKU or clicking the scan icon. A USB scanner that types would work as-is.
+- The prototype covers a single store, with demand forecasting based on a 30-day moving average.
+- Sessions do not expire. Production use would need HTTPS and stronger authentication.
+</script></section>
+<section class="deliverable" id="d17" data-file="18-executive-summary.md"><script type="text/markdown"># Deliverable 18 — Executive Summary
+
+## StockPilot: an AI agent that runs store replenishment, with the manager in control
+
+**The challenge.** A store manager in a large retail chain must keep thousands of items on the shelf without overstocking. Today this is done by hand. Low stock is noticed late, order quantities are guesswork, purchase orders are typed one by one, supplier emails pile up, delays surprise us, short deliveries go unclaimed, and stock records are out of date. The result is lost sales, wasted stock and a manager buried in routine work.
+
+**Our solution.** We designed and built a system in which an **AI agent does the routine work of inventory management** and people make only the decisions that matter:
+
+- **It watches stock all the time.** After every sale and every hour, the agent checks every item and prepares a purchase request, with a reason for each item.
+- **The manager approves.** The manager reviews the request, changes anything they want, and approves it with one click. Nothing is bought without approval.
+- **It talks to suppliers.** The agent writes and sends the purchase orders, reads the suppliers' replies, updates delivery dates and raises an alert when something is late.
+- **It guides the warehouse.** When goods arrive, staff count them. The agent spots anything missing or damaged and drafts a claim to the supplier. It also tells staff where to store each item. Staff scan the barcode, and stock records update instantly.
+
+**Why it is safe.** The AI drafts and recommends; people approve spending and confirm what is physically on the shelf. The system checks every AI answer:
+- Order quantities must stay within limits.
+- Emails must list the right products.
+- Storage must be in the right temperature zone.
+
+Every AI action is recorded. If the AI service is unavailable, a built-in backup engine takes over, so the store never stops.
+
+**What we delivered.**
+- A complete analysis and design: process models, data model, use cases, user stories, AI prompts, database and software design.
+- A **working prototype** covering the whole process, from detecting low stock to putting goods on the shelf, with two user roles and an automated test of every step.
+
+**Expected benefits.**
+- **About half as many empty shelves**, because items are reordered on time, in the right amounts.
+- **Less money tied up in stock**, because quantities follow actual demand and account for what is already on order.
+- **Preparing an order takes a 5-minute review instead of up to an hour.** The agent prepares the order and writes the emails.
+- **Supplier delays are flagged the day they happen.** Today they are discovered when the delivery does not arrive.
+- **Every short or damaged delivery is claimed** from the supplier.
+- **Stock records are always current**, and goods are always stored in the right place.
+
+**Cost.** The software needs no licences. AI usage costs a few cents per task, and most of the system's "thinking" is done by the AI rather than by custom software. That keeps development and maintenance small.
+
+**Recommendation.** Run a **4-week pilot in one store** and compare stock-outs, inventory level and the manager's time against today. Then connect real supplier email and barcode scanners and roll the system out to more stores.
+</script></section>
+<section class="deliverable" id="d18" data-file="19-presentation.md"><script type="text/markdown"># Deliverable 19 — Presentation (10-minute voice-over PPT)
+
+**File:** [StockPilot-Presentation.pptx](StockPilot-Presentation.pptx). There are 14 slides; each slide's speaker notes contain the script below.
+
+**All team members participate.** The talk is split into four parts of about 2½ minutes each. If your team has 3 or 5 members, merge or split Parts B and C.
+
+| Part | Presenter | Slides | Time |
+|---|---|---|---|
+| A — Context, problem, process | **Aryan Prasad Hegde** | 1–4 | 0:00–2:30 |
+| B — Analysis: context, use cases, data, agentic split | **Prashanth Gopinath** | 5–7 | 2:30–5:00 |
+| C — Design: prompts, in-house system | **Dinah Talatu Matankari** | 8–10 | 5:00–7:30 |
+| D — Prototype demo, results, management, close | **Smitha Rajappa** | 11–14 | 7:30–10:00 |
+
+## Script (≈ 130 words per minute)
+
+| # | Slide | Presenter | Voice-over |
+|---|---|---|---|
+| 1 | Title | Aryan Prasad Hegde | "Hello, we are Aryan, Prashanth, Dinah and Smitha. Our project is StockPilot, an agentic AI-assisted inventory management system for a retail store. Over the next ten minutes we'll take you from the business problem, through our analysis and design, to a working prototype." |
+| 2 | Context | Aryan Prasad Hegde | "Imagine you are the store manager of a large retail chain. You must keep thousands of items on the shelf without overstocking, and you own the whole process from raising a purchase request to putting the goods away. We identified nine key processes, from monitoring stock to updating inventory, and the data each one needs. We used Gen AI tools for our research, and the prompts are in Deliverable 1." |
+| 3 | Problem | Aryan Prasad Hegde | "Today this is manual. Low stock is noticed late, quantities are guesswork, purchase orders are typed by hand, supplier emails sit in an inbox, short deliveries go unclaimed, and the stock spreadsheet is always behind. Our systems proposal sets out ten business requirements and the expected value: about half the stock-outs, less inventory, and an order prepared in minutes instead of an hour." |
+| 4 | BPMN | Aryan Prasad Hegde | "This is our to-be process in BPMN. There are five lanes: the AI agent, the store manager, the in-house system, the supplier, and warehouse staff. A timer or a sale starts the agent. The only human gateway before money is spent is the manager's approval. After that, the agent writes the order, reads the supplier's replies, checks the delivery and recommends storage, and staff confirm with a barcode scan." |
+| 5 | Context diagram & use cases | Prashanth Gopinath | "The context diagram shows the system and its external entities: the manager, warehouse staff, suppliers, the point-of-sale system, and the LLM service. We treat the LLM as an external advisor whose answers we always validate. From this we derived eleven use cases. Six are critical, including monitoring, approval, order tracking, receiving, and storage." |
+| 6 | Data & class model | Prashanth Gopinath | "All data is documented in data-structure notation. For example, a purchase order is composed of a key, a supplier, dates, a status, and one or more PO lines. From the data dictionary we derived the class diagram: thirteen classes and their associations. We also wrote twenty-four user stories with acceptance criteria." |
+| 7 | What the AI does | Prashanth Gopinath | "The brief asked us to make maximum use of the LLM. So we gave the agent every step that needs judgement or language. That means monitoring, choosing quantities, writing purchase-order emails, reading supplier messages, flagging delays, drafting claims, and choosing storage locations. That's ten of fifteen activities. The in-house system keeps only what an LLM must not do: the system of record, approving spend, physical counting and scanning, posting stock, security, and validating AI output." |
+| 8 | Prompts | Dinah Talatu Matankari | "Each agent task has a precise prompt. It gives the model one narrow role, passes facts as JSON so the model never does the arithmetic, states hard rules, and demands a fixed JSON reply. For example, the supplier-message prompt turns 'delayed, new date in two days' into a status, an exact date and a delay flag. Every rule in a prompt is also enforced in code." |
+| 9 | In-house design | Dinah Talatu Matankari | "For the in-house part we designed a layered architecture. On the slide is the sequence diagram for our major use case, approving the purchase request. One database transaction creates a purchase order per supplier. Then the agent writes each email, and the system validates that it lists every product before sending." |
+| 10 | Database, class & contracts | Dinah Talatu Matankari | "The database has thirteen tables, with primary and foreign keys, and check constraints such as 'quantity can't be negative' and 'status must be valid'. The complete class diagram adds the methods. We wrote contracts in Structured English for the five most complex methods. For example, confirm-storage checks the barcode, temperature zone and capacity before it updates stock in a single transaction." |
+| 11 | Demo: manager | Smitha Rajappa | "We built the prototype with an AI vibe-coding tool. Here is the dashboard. Two items are out of stock and one order is delayed. When stock drops, the agent drafts this cart by itself, with a reason for every line. The manager edits a quantity and approves, and the agent writes the purchase-order emails." |
+| 12 | Demo: supplier & warehouse | Smitha Rajappa | "Here a supplier email says the shipment is delayed by two days. The agent reads it, sets the new date and flags the order red. At the dock, staff enter 95 cans instead of 100. The agent drafts a claim for the missing five and recommends storing them next to the existing stock. Staff scan, confirm, and inventory updates instantly." |
+| 13 | Results & benefits | Smitha Rajappa | "An automated test runs the entire process, including failure cases such as wrong barcodes and unauthorized users, and it passes. We expect fewer stock-outs, lower inventory, orders in minutes, same-day delay alerts, and every shortage claimed. The project ran in three phases, and our timeline and meeting minutes are in the report." |
+| 14 | Close | Smitha Rajappa | "In summary, the agent does the routine work and people keep control. We recommend a four-week pilot in one store. Thank you. We're happy to take questions." |
+
+## Recording tips
+- Record each part in PowerPoint (*Record → Record from current slide*) on its presenter's own computer, then merge the parts into one file and export it as MP4.
+- Run `npm run reset` before any live demo recording so the data matches the screenshots.
+- Keep the total under 10:00. Each part is about 330 words.
+</script></section>
+<section class="deliverable" id="d19" data-file="20-project-management.md"><script type="text/markdown"># Deliverable 20 — Project Management
+
+> **Placeholders:** complete the **actual dates** in §20.4 and the **meeting minutes** in §20.5 with your real records. The plan below is the baseline; the execution timeline must reflect what actually happened.
+
+## 20.1 Project activities (work breakdown structure)
+
+| ID | Activity | Deliverables | Depends on | Effort (person-hours) |
+|---|---|---|---|---|
+| A0 | Project kick-off, team charter, tool set-up | — | — | 4 |
+| **Phase I — Analysis** | | | | |
+| A1 | Research the inventory domain and agentic AI (Gen AI prompts) | D1 | A0 | 8 |
+| A2 | Write problem statement / systems proposal | D2 | A1 | 4 |
+| A3 | Model to-be process in BPMN | D3 | A1 | 6 |
+| A4 | Draw context diagram | D4 | A3 | 2 |
+| A5 | Use-case diagram and descriptions | D5 | A3 | 8 |
+| A6 | Data dictionary (data-structure notation) | D6 | A4, A5 | 6 |
+| A7 | Class diagram (data model) | D7 | A6 | 4 |
+| A8 | User stories (functional specification) | D9 | A5 | 5 |
+| A9 | Identify agentic AI processes | D10 (I) | A3, A5 | 4 |
+| M1 | **Milestone: Phase I review** | | A1–A9 | |
+| **Phase II — Design** | | | | |
+| A10 | Write agentic AI prompts | D10 (II) | A9 | 8 |
+| A11 | Scope and architecture of in-house system | D11 | A9 | 3 |
+| A12 | Sequence diagrams | D12 | A11, A7 | 6 |
+| A13 | Interface design | D13 | A8 | 6 |
+| A14 | Database design | D14 | A7 | 5 |
+| A15 | Complete class diagram | D15 | A12, A14 | 5 |
+| A16 | Method contracts and Structured English | D16 | A15 | 6 |
+| M2 | **Milestone: Phase II review** | | A10–A16 | |
+| **Phase III — Build & Deliver** | | | | |
+| A17 | Vibe-code prototype; test; screenshots | D17 | A13–A16 | 14 |
+| A18 | Executive summary | D18 | A17 | 2 |
+| A19 | Presentation slides and voice-over recording | D19 | A17 | 8 |
+| A20 | Project-management documentation | D20 | all | 3 |
+| A21 | Compile and proof-read final report | Report | all | 4 |
+| M3 | **Milestone: Final submission** | | A17–A21 | |
+
+## 20.2 Allocation of activities to team members (RACI)
+R = Responsible (does the work), A = Accountable (approves), C = Consulted.
+
+| Activity | Aryan Prasad Hegde | Prashanth Gopinath | Dinah Talatu Matankari | Smitha Rajappa |
+|---|---|---|---|---|
+| A0 Kick-off, charter | **R/A** | C | C | C |
+| A1 Research and Gen AI prompts | **R** | R | C | C |
+| A2 Problem statement | **R/A** | C | C | C |
+| A3 BPMN | A | **R** | C | C |
+| A4 Context diagram | C | **R/A** | C | C |
+| A5 Use cases | C | **R/A** | C | C |
+| A6 Data dictionary | C | C | **R/A** | C |
+| A7 Class diagram | C | C | **R/A** | C |
+| A8 User stories | **R/A** | C | C | C |
+| A9 Agentic AI processes | C | C | C | **R/A** |
+| A10 AI prompts | C | C | C | **R/A** |
+| A11 In-house scope | C | C | **R/A** | C |
+| A12 Sequence diagrams | C | **R/A** | C | C |
+| A13 Interface design | C | C | C | **R/A** |
+| A14 Database design | C | C | **R/A** | C |
+| A15 Complete class diagram | C | C | **R/A** | C |
+| A16 Method contracts | C | **R** | **R/A** | C |
+| A17 Prototype (vibe coding) | C | C | R | **R/A** |
+| A18 Executive summary | **R/A** | C | C | C |
+| A19 Presentation (all present) | R | R | R | R (A: Aryan Prasad Hegde) |
+| A20 PM documentation | **R/A** | C | C | C |
+| A21 Final report | **R/A** | R | R | R |
+
+## 20.3 Planned timeline (baseline)
+
+```mermaid
+gantt
+  title Planned timeline (Summer 2026, 10 weeks)
+  dateFormat YYYY-MM-DD
+  axisFormat Wk %W
+  section Phase I Analysis
+  A0 Kick-off                      :a0, 2026-06-01, 2d
+  A1 Research + prompts            :a1, after a0, 5d
+  A2 Problem statement             :a2, after a1, 3d
+  A3 BPMN                          :a3, after a1, 5d
+  A4 Context diagram               :a4, after a3, 2d
+  A5 Use cases                     :a5, after a3, 5d
+  A6 Data dictionary               :a6, after a5, 4d
+  A7 Class diagram                 :a7, after a6, 3d
+  A8 User stories                  :a8, after a5, 4d
+  A9 Agentic AI processes          :a9, after a5, 3d
+  M1 Phase I review                :milestone, m1, after a7, 0d
+  section Phase II Design
+  A10 AI prompts                   :a10, after m1, 6d
+  A11 In-house scope               :a11, after m1, 2d
+  A12 Sequence diagrams            :a12, after a11, 4d
+  A13 Interface design             :a13, after m1, 5d
+  A14 Database design              :a14, after m1, 4d
+  A15 Complete class diagram       :a15, after a12, 3d
+  A16 Method contracts             :a16, after a15, 4d
+  M2 Phase II review               :milestone, m2, after a16, 0d
+  section Phase III Build
+  A17 Prototype                    :a17, after m2, 8d
+  A18 Executive summary            :a18, after a17, 2d
+  A19 Presentation                 :a19, after a17, 5d
+  A20 PM documentation             :a20, after a17, 3d
+  A21 Final report                 :a21, after a19, 3d
+  M3 Final submission              :milestone, m3, after a21, 0d
+```
+
+## 20.4 Execution timeline (actual vs. planned)
+*Fill in the actual dates from your team's records. The variance column explains any slip.*
+
+| ID | Activity | Planned finish | Actual finish | Variance | Status | Notes |
+|---|---|---|---|---|---|---|
+| A1 | Research + prompts | Week 2 | [date] | [± days] | Done | |
+| A2 | Problem statement | Week 2 | [date] | | Done | |
+| A3 | BPMN | Week 2 | [date] | | Done | |
+| A4 | Context diagram | Week 3 | [date] | | Done | |
+| A5 | Use cases | Week 3 | [date] | | Done | |
+| A6 | Data dictionary | Week 4 | [date] | | Done | |
+| A7 | Class diagram | Week 4 | [date] | | Done | |
+| A8 | User stories | Week 4 | [date] | | Done | |
+| A9 | Agentic AI processes | Week 3 | [date] | | Done | Revised in Phase III to maximize LLM use per brief |
+| A10 | AI prompts | Week 5 | [date] | | Done | |
+| A11–A16 | Design deliverables | Week 6–7 | [date] | | Done | |
+| A17 | Prototype | Week 8–9 | [date] | | Done | Built with Claude Code; extended with supplier email agent |
+| A18–A21 | Summary, presentation, PM, report | Week 10 | [date] | | Done | |
+
+## 20.5 Minutes of project meetings
+*Record every meeting. The structure and suggested topics below follow the plan; replace the bracketed fields with what actually happened.*
+
+### Meeting 1 — Kick-off
+| | |
+|---|---|
+| **Date / time** | [YYYY-MM-DD, hh:mm–hh:mm] |
+| **Location / medium** | [Teams / room] |
+| **Present** | Aryan Prasad Hegde, Prashanth Gopinath, Dinah Talatu Matankari, Smitha Rajappa |
+| **Absent** | [—] |
+| **Topics discussed** | Project brief and deliverables; team roles; tools (Copilot / Claude, diagramming, shared drive); meeting cadence |
+| **Decisions** | [to be completed] |
+| **Action items** | [Owner — task — due date] |
+
+### Meeting 2 — Process and requirements
+| | |
+|---|---|
+| **Date / time** | [ ] |
+| **Present** |   |
+| **Topics discussed** | Review of research (D1); key processes P1–P9; BPMN draft; problem statement |
+| **Decisions** | [ ] |
+| **Action items** | [ ] |
+
+### Meeting 3 — Phase I review
+| | |
+|---|---|
+| **Date / time** | [ ] |
+| **Present** |   |
+| **Topics discussed** | Use cases, data dictionary, class diagram, user stories; which processes go to the AI agent |
+| **Decisions** | [ ] |
+| **Action items** | [ ] |
+
+### Meeting 4 — Design
+| | |
+|---|---|
+| **Date / time** | [ ] |
+| **Present** |   |
+| **Topics discussed** | Agent prompts; in-house architecture; sequence diagrams; database; interfaces; method contracts |
+| **Decisions** | [ ] |
+| **Action items** | [ ] |
+
+### Meeting 5 — Prototype
+| | |
+|---|---|
+| **Date / time** | [ ] |
+| **Present** |   |
+| **Topics discussed** | Vibe-coding session; demo of prototype; test results; UI improvements; extending the agent (PO emails, supplier messages, claims) to maximize LLM use |
+| **Decisions** | [ ] |
+| **Action items** | [ ] |
+
+### Meeting 6 — Final review and presentation
+| | |
+|---|---|
+| **Date / time** | [ ] |
+| **Present** |   |
+| **Topics discussed** | Executive summary; presentation split and rehearsal; final report proof-reading; submission |
+| **Decisions** | [ ] |
+| **Action items** | [ ] |
+
+## 20.6 Risks and how they were managed
+| Risk | Response |
+|---|---|
+| LLM gives wrong numbers | Numbers computed in code; LLM output clamped/validated; human approval |
+| LLM unavailable | Rules-engine fallback for every agent task |
+| Scope creep (real email/EDI, forecasting) | Kept in backlog (US-23, US-24) |
+| Uneven workload | RACI allocation; weekly check-ins |
+| Late integration of documents | Single shared report compiled from one source |
+</script></section>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  for (const sec of document.querySelectorAll('section.deliverable')) {
+    const md = sec.querySelector('script[type="text/markdown"]').textContent;
+    sec.innerHTML = marked.parse(md);
+    sec.querySelectorAll('pre code.language-mermaid').forEach((c) => {
+      const pre = document.createElement('pre'); pre.className = 'mermaid'; pre.textContent = c.textContent;
+      pre.dataset.file = sec.dataset.file; c.parentElement.replaceWith(pre);
+    });
+  }
+  mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose', flowchart: { htmlLabels: true }, gantt: { useWidth: 900 } });
+  mermaid.run({ querySelector: 'pre.mermaid' }).then(() => { window.__ready = true; }).catch((e) => { window.__ready = 'error: ' + e.message; });
+</script>
+</body></html>
